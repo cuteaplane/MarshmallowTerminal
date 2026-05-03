@@ -157,7 +157,7 @@ private fun SwitchItem(item: SettingsItem.Switch) {
         shape = cardShape,
         colors = CardDefaults.cardColors(containerColor = Color(0xFF1E1E1E))
     ) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 3.dp)) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp)) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -180,7 +180,7 @@ private fun SwitchItem(item: SettingsItem.Switch) {
                 )
             }
             if (item.desc.isNotEmpty()) {
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(5.dp))
                 Text(item.desc, color = Color(0xFFEBE0E2).copy(alpha = 0.4f), fontSize = 11.sp, lineHeight = 14.sp)
             }
         }
@@ -195,7 +195,7 @@ private fun FloatInputItem(item: SettingsItem.InputFloat) {
         shape = cardShape,
         colors = CardDefaults.cardColors(containerColor = Color(0xFF1E1E1E))
     ) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 3.dp)) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
@@ -233,7 +233,7 @@ private fun IntInputItem(item: SettingsItem.InputInt) {
         shape = cardShape,
         colors = CardDefaults.cardColors(containerColor = Color(0xFF1E1E1E))
     ) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 3.dp)) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
