@@ -253,10 +253,9 @@ public class MenuActivity extends BaseActivity {
                 ViewGroup.LayoutParams.MATCH_PARENT
         ));
         cv.setId(View.generateViewId());
-        MenuActivityBridgeKt.setupComposeMenu(this, cv);
-
-        // 替换原布局
+        // 先 setContentView 再 setupComposeMenu，确保 ViewTreeLifecycleOwner 已就绪
         setContentView(cv);
+        MenuActivityBridgeKt.setupComposeMenu(this, cv);
     }
 
     private List<String> getDefaultSortList() {
