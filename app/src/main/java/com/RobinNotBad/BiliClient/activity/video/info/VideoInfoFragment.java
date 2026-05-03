@@ -189,7 +189,10 @@ public class VideoInfoFragment extends BaseFragment {
             // 监听视频信息并赋值给 this.videoInfo，供 playClick() 等方法使用
             TerminalContext.getInstance().getVideoInfoByAidOrBvId(aid, bvid)
                     .observe(getViewLifecycleOwner(), (videoInfoResult) ->
-                            videoInfoResult.onSuccess((vi) -> this.videoInfo = vi));
+                            videoInfoResult.onSuccess((vi) -> {
+                                this.videoInfo = vi;
+                                this.playerData = vi.toPlayerData(0);
+                            }));
             return;
         }
 
