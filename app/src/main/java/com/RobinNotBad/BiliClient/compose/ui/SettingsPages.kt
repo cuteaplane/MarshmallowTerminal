@@ -218,7 +218,7 @@ private fun FloatInputItem(item: SettingsItem.InputFloat) {
                 )
             }
             if (item.desc.isNotEmpty()) {
-                Spacer(Modifier.height(2.dp))
+                Spacer(Modifier.height(5.dp))
                 Text(item.desc, color = Color(0xFFEBE0E2).copy(alpha = 0.4f), fontSize = 11.sp)
             }
         }
@@ -256,7 +256,7 @@ private fun IntInputItem(item: SettingsItem.InputInt) {
                 )
             }
             if (item.desc.isNotEmpty()) {
-                Spacer(Modifier.height(2.dp))
+                Spacer(Modifier.height(5.dp))
                 Text(item.desc, color = Color(0xFFEBE0E2).copy(alpha = 0.4f), fontSize = 11.sp)
             }
         }
@@ -271,10 +271,10 @@ private fun StringInputItem(item: SettingsItem.InputString) {
         shape = cardShape,
         colors = CardDefaults.cardColors(containerColor = Color(0xFF1E1E1E))
     ) {
-        Column(Modifier.fillMaxWidth().padding(14.dp, 5.dp)) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp)) {
             Text(item.label, color = Color(0xFFEBE0E2), fontSize = 14.sp, fontWeight = FontWeight.Medium)
             if (item.desc.isNotEmpty()) {
-                Spacer(Modifier.height(2.dp))
+                Spacer(Modifier.height(5.dp))
                 Text(item.desc, color = Color(0xFFEBE0E2).copy(alpha = 0.4f), fontSize = 11.sp)
             }
             Spacer(Modifier.height(6.dp))
@@ -300,7 +300,7 @@ private fun ActionItem(item: SettingsItem.Action) {
         color = if (item.isSelected) Color(0xFF2A2A3E) else Color(0xFF1E1E1E)
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (item.drawableRes != null) {
@@ -341,10 +341,16 @@ private fun InfoItem(item: SettingsItem.Info) {
         shape = cardShape,
         colors = CardDefaults.cardColors(containerColor = Color(0xFF1E1E1E))
     ) {
-        Column(Modifier.fillMaxWidth().padding(14.dp, 5.dp)) {
-            Text(item.label, color = Color(0xFFEBE0E2), fontSize = 14.sp, fontWeight = FontWeight.Bold)
-            if (item.value.isNotEmpty()) Text(item.value, color = Color(0xFFEBE0E2).copy(alpha = 0.6f), fontSize = 12.sp)
-            if (item.desc.isNotEmpty()) Text(item.desc, color = Color(0xFFEBE0E2).copy(alpha = 0.4f), fontSize = 11.sp)
+        Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp)) {
+            Text(item.label, color = Color(0xFFEBE0E2), fontSize = 14.sp, fontWeight = FontWeight.Medium)
+            if (item.value.isNotEmpty()) {
+                Spacer(Modifier.height(3.dp))
+                Text(item.value, color = Color(0xFFEBE0E2).copy(alpha = 0.6f), fontSize = 12.sp)
+            }
+            if (item.desc.isNotEmpty()) {
+                Spacer(Modifier.height(3.dp))
+                Text(item.desc, color = Color(0xFFEBE0E2).copy(alpha = 0.4f), fontSize = 11.sp)
+            }
         }
     }
 }
