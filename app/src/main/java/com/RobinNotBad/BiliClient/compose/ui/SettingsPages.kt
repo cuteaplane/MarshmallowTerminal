@@ -211,7 +211,7 @@ private fun FloatInputItem(item: SettingsItem.InputFloat) {
                             SharedPreferencesUtil.putFloat(item.key, v)
                         }
                     },
-                    modifier = Modifier.width(80.dp),
+                    modifier = Modifier.width(56.dp),
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     textStyle = LocalTextStyle.current.copy(color = Color(0xFFEBE0E2), fontSize = 13.sp)
@@ -249,7 +249,7 @@ private fun IntInputItem(item: SettingsItem.InputInt) {
                             SharedPreferencesUtil.putInt(item.key, v)
                         }
                     },
-                    modifier = Modifier.width(80.dp),
+                    modifier = Modifier.width(56.dp),
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     textStyle = LocalTextStyle.current.copy(color = Color(0xFFEBE0E2), fontSize = 13.sp)
