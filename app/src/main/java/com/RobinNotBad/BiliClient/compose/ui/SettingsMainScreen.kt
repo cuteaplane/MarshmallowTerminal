@@ -142,13 +142,6 @@ fun SettingsMainScreen(
             )
 
             SettingNavCard(
-                title = "默认清晰度",
-                description = "设置播放器默认的画质选项",
-                icon = Icons.Default.HighQuality,
-                onClick = onNavigateToQuality
-            )
-
-            SettingNavCard(
                 title = "内置播放器设置",
                 description = "试试内置播放器的特色功能吧",
                 icon = Icons.Default.SmartDisplay,

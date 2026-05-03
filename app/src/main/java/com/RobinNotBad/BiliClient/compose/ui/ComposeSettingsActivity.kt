@@ -76,7 +76,8 @@ fun SettingsNavHost(onExit: () -> Unit = {}) {
             onNavigateToAbout = { navigateTo(SettingsPage.ABOUT) },
         )
         SettingsPage.PLAYER_SETTINGS -> PlayerSettingsScreen(onBack = goBack)
-        SettingsPage.PLAYER_CHOOSE -> SettingsPageScreen("选择播放器", playerChooseSections(), goBack,
+        SettingsPage.PLAYER_CHOOSE -> SettingsPageScreen("选择播放器",
+            playerChooseSections(onQualityClick = { navigateTo(SettingsPage.QUALITY_CHOOSE) }), goBack,
             onRefresh = { pageKey++ })
         SettingsPage.QUALITY_CHOOSE -> QualityChooserScreen(onBack = goBack)
         SettingsPage.UI_SETTINGS -> SettingsPageScreen("界面设置", uiSettingsSections(), goBack)

@@ -153,11 +153,11 @@ private fun SettingsItem(item: SettingsItem) {
 @Composable
 private fun SwitchItem(item: SettingsItem.Switch) {
     Card(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+        modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
         shape = cardShape,
         colors = CardDefaults.cardColors(containerColor = Color(0xFF1E1E1E))
     ) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp)) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 3.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
@@ -183,11 +183,11 @@ private fun SwitchItem(item: SettingsItem.Switch) {
 private fun FloatInputItem(item: SettingsItem.InputFloat) {
     var value by remember { mutableStateOf(SharedPreferencesUtil.getFloat(item.key, item.default).toString()) }
     Card(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+        modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
         shape = cardShape,
         colors = CardDefaults.cardColors(containerColor = Color(0xFF1E1E1E))
     ) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp)) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 3.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
@@ -210,7 +210,7 @@ private fun FloatInputItem(item: SettingsItem.InputFloat) {
                 )
             }
             if (item.desc.isNotEmpty()) {
-                Spacer(Modifier.height(3.dp))
+                Spacer(Modifier.height(2.dp))
                 Text(item.desc, color = Color(0xFFEBE0E2).copy(alpha = 0.4f), fontSize = 11.sp)
             }
         }
@@ -221,11 +221,11 @@ private fun FloatInputItem(item: SettingsItem.InputFloat) {
 private fun IntInputItem(item: SettingsItem.InputInt) {
     var value by remember { mutableStateOf(SharedPreferencesUtil.getInt(item.key, item.default).toString()) }
     Card(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+        modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
         shape = cardShape,
         colors = CardDefaults.cardColors(containerColor = Color(0xFF1E1E1E))
     ) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp)) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 3.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
@@ -248,7 +248,7 @@ private fun IntInputItem(item: SettingsItem.InputInt) {
                 )
             }
             if (item.desc.isNotEmpty()) {
-                Spacer(Modifier.height(3.dp))
+                Spacer(Modifier.height(2.dp))
                 Text(item.desc, color = Color(0xFFEBE0E2).copy(alpha = 0.4f), fontSize = 11.sp)
             }
         }
@@ -259,14 +259,14 @@ private fun IntInputItem(item: SettingsItem.InputInt) {
 private fun StringInputItem(item: SettingsItem.InputString) {
     var value by remember { mutableStateOf(SharedPreferencesUtil.getString(item.key, item.default)) }
     Card(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+        modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
         shape = cardShape,
         colors = CardDefaults.cardColors(containerColor = Color(0xFF1E1E1E))
     ) {
         Column(Modifier.fillMaxWidth().padding(14.dp, 5.dp)) {
             Text(item.label, color = Color(0xFFEBE0E2), fontSize = 14.sp, fontWeight = FontWeight.Medium)
             if (item.desc.isNotEmpty()) {
-                Spacer(Modifier.height(3.dp))
+                Spacer(Modifier.height(2.dp))
                 Text(item.desc, color = Color(0xFFEBE0E2).copy(alpha = 0.4f), fontSize = 11.sp)
             }
             Spacer(Modifier.height(6.dp))
@@ -287,7 +287,7 @@ private fun ActionItem(item: SettingsItem.Action) {
     val context = LocalContext.current
     Surface(
         onClick = { item.onClick() },
-        modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+        modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
         shape = cardShape,
         color = if (item.isSelected) Color(0xFF2A2A3E) else Color(0xFF1E1E1E)
     ) {
@@ -329,7 +329,7 @@ private fun ActionItem(item: SettingsItem.Action) {
 @Composable
 private fun InfoItem(item: SettingsItem.Info) {
     Card(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+        modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
         shape = cardShape,
         colors = CardDefaults.cardColors(containerColor = Color(0xFF1E1E1E))
     ) {
@@ -480,7 +480,7 @@ fun aboutSections(context: android.content.Context): List<SettingsSection> {
     )))
 }
 
-fun playerChooseSections(): List<SettingsSection> {
+fun playerChooseSections(onQualityClick: () -> Unit = {}): List<SettingsSection> {
     val playerCurr = SharedPreferencesUtil.getString("player", "null")
     return listOf(SettingsSection("选择播放器", listOf(
         SettingsItem.Action("player_null", "内置播放器", "哔哩终端默认播放器",
@@ -493,5 +493,15 @@ fun playerChooseSections(): List<SettingsSection> {
             isSelected = playerCurr == "aliangPlayer") {
             SharedPreferencesUtil.putString("player", "aliangPlayer")
         },
+    )), SettingsSection("清晰度", listOf(
+        SettingsItem.Action("", "默认清晰度", "当前：${qualityLabel()}", icon = Icons.Filled.HighQuality) {
+            onQualityClick()
+        },
     )))
+}
+
+private fun qualityLabel(): String = when (SharedPreferencesUtil.getInt("play_qn", 80)) {
+    16 -> "360P"
+    64 -> "720P"
+    else -> "1080P"
 }
