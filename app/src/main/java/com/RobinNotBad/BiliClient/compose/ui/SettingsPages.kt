@@ -1,7 +1,6 @@
 package com.RobinNotBad.BiliClient.compose.ui
 
 import android.content.Intent
-import android.net.Uri
 import android.widget.TextClock
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -219,7 +218,7 @@ private fun FloatInputItem(item: SettingsItem.InputFloat) {
             }
             if (item.desc.isNotEmpty()) {
                 Spacer(Modifier.height(5.dp))
-                Text(item.desc, color = Color(0xFFEBE0E2).copy(alpha = 0.4f), fontSize = 11.sp)
+                Text(item.desc, color = Color(0xFFEBE0E2).copy(alpha = 0.4f), fontSize = 11.sp, lineHeight = 14.sp)
             }
         }
     }
@@ -257,7 +256,7 @@ private fun IntInputItem(item: SettingsItem.InputInt) {
             }
             if (item.desc.isNotEmpty()) {
                 Spacer(Modifier.height(5.dp))
-                Text(item.desc, color = Color(0xFFEBE0E2).copy(alpha = 0.4f), fontSize = 11.sp)
+                Text(item.desc, color = Color(0xFFEBE0E2).copy(alpha = 0.4f), fontSize = 11.sp, lineHeight = 14.sp)
             }
         }
     }
@@ -275,7 +274,7 @@ private fun StringInputItem(item: SettingsItem.InputString) {
             Text(item.label, color = Color(0xFFEBE0E2), fontSize = 14.sp, fontWeight = FontWeight.Medium)
             if (item.desc.isNotEmpty()) {
                 Spacer(Modifier.height(5.dp))
-                Text(item.desc, color = Color(0xFFEBE0E2).copy(alpha = 0.4f), fontSize = 11.sp)
+                Text(item.desc, color = Color(0xFFEBE0E2).copy(alpha = 0.4f), fontSize = 11.sp, lineHeight = 14.sp)
             }
             Spacer(Modifier.height(6.dp))
             OutlinedTextField(
@@ -323,7 +322,7 @@ private fun ActionItem(item: SettingsItem.Action) {
                     fontSize = 14.sp,
                     fontWeight = if (item.isSelected) FontWeight.Bold else FontWeight.Medium
                 )
-                if (item.desc.isNotEmpty()) Text(item.desc, color = Color(0xFFEBE0E2).copy(alpha = 0.4f), fontSize = 11.sp)
+                if (item.desc.isNotEmpty()) Text(item.desc, color = Color(0xFFEBE0E2).copy(alpha = 0.4f), fontSize = 11.sp, lineHeight = 14.sp)
             }
             if (item.isSelected) {
                 Icon(Icons.Filled.CheckCircle, null, tint = Color(0xFF00A0D8), modifier = Modifier.size(20.dp))
@@ -349,7 +348,7 @@ private fun InfoItem(item: SettingsItem.Info) {
             }
             if (item.desc.isNotEmpty()) {
                 Spacer(Modifier.height(3.dp))
-                Text(item.desc, color = Color(0xFFEBE0E2).copy(alpha = 0.4f), fontSize = 11.sp)
+                Text(item.desc, color = Color(0xFFEBE0E2).copy(alpha = 0.4f), fontSize = 11.sp, lineHeight = 14.sp)
             }
         }
     }
