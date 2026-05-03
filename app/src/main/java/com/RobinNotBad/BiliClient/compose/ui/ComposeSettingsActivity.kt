@@ -81,7 +81,7 @@ fun SettingsNavHost(onExit: () -> Unit = {}) {
             onRefresh = { pageKey++ })
         SettingsPage.QUALITY_CHOOSE -> QualityChooserScreen(onBack = goBack)
         SettingsPage.UI_SETTINGS -> SettingsPageScreen("界面设置", uiSettingsSections(), goBack)
-        SettingsPage.MENU_SETTINGS -> SettingsPageScreen("菜单设置", menuSettingsSections(), goBack)
+        SettingsPage.MENU_SETTINGS -> SettingsPageScreen("菜单设置", menuSettingsSections(context), goBack)
         SettingsPage.PREF_SETTINGS -> SettingsPageScreen("偏好设置", prefSettingsSections(), goBack)
         SettingsPage.REPLIES_SETTINGS -> SettingsPageScreen("评论区设置", repliesSettingsSections(), goBack)
         SettingsPage.INFO_SETTINGS -> SettingsPageScreen("详情页设置", infoSettingsSections(), goBack)

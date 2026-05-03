@@ -367,14 +367,15 @@ fun uiSettingsSections(): List<SettingsSection> = listOf(SettingsSection("", lis
     }
 )))
 
-fun menuSettingsSections(): List<SettingsSection> = listOf(SettingsSection("菜单可见性", listOf(
+fun menuSettingsSections(context: android.content.Context): List<SettingsSection> = listOf(SettingsSection("菜单可见性", listOf(
     SettingsItem.Switch("menu_popular", "显示「热门」", "在菜单中显示热门按钮", true),
     SettingsItem.Switch("menu_live", "显示「直播」", "在菜单中显示直播按钮"),
     SettingsItem.Switch("menu_precious", "显示「入站必刷」", "在菜单中显示入站必刷按钮"),
     SettingsItem.Switch("menu_ranking", "显示「全站排行榜」", "在菜单中显示全站排行榜按钮"),
     SettingsItem.Switch("menu_timeline", "显示「时间线」", "在菜单中显示时间线按钮"),
     SettingsItem.Action("", "调整排序", "进入排序设置页面", icon = Icons.Filled.SwapVert) {
-        // 跳转到 SortSettingActivity
+        val intent = Intent(context, com.RobinNotBad.BiliClient.activity.settings.SortSettingActivity::class.java)
+        context.startActivity(intent)
     }
 )))
 
