@@ -159,11 +159,19 @@ private fun SwitchItem(item: SettingsItem.Switch) {
     ) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 3.dp)) {
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(IntrinsicSize.Min),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(item.label, color = Color(0xFFEBE0E2), fontSize = 14.sp, fontWeight = FontWeight.Medium,
-                    modifier = Modifier.weight(1f))
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(32.dp),
+                    contentAlignment = Alignment.CenterStart
+                ) {
+                    Text(item.label, color = Color(0xFFEBE0E2), fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                }
                 var checked by remember { mutableStateOf(SharedPreferencesUtil.getBoolean(item.key, item.default)) }
                 Switch(
                     checked = checked,
