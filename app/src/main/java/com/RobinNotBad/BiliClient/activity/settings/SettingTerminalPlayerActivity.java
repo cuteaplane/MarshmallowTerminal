@@ -44,7 +44,7 @@ public class SettingTerminalPlayerActivity extends RefreshListActivity {
 
                 add(new SettingSection("choose", "显示方式", "player_display",
                         getString(R.string.desc_display),
-                        String.valueOf(Build.VERSION.SDK_INT < 26),
+                        String.valueOf(false),
                         new String[]{"TextureView", "SurfaceView"}));
                 add(new SettingSection("choose", "解码方式", "player_codec",
                         getString(R.string.desc_videocodec), "true",

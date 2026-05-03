@@ -41,8 +41,7 @@ public class SettingLaboratoryActivity extends RefreshListActivity {
                         getString(R.string.setting_lab_path_pictures), FileUtil.getPicturePath().toString()));
 
                 add(new SettingSection("title", "UI", "", "", ""));
-                add(new SettingSection("switch", "横屏模式", "ui_landscape", getString(R.string.setting_lab_ui_landscape),
-                        "false"));
+                // 横屏模式已移除
                 add(new SettingSection("input_string", "开屏文字", "ui_splashtext",
                         getString(R.string.setting_lab_splashtext), "欢迎使用\n哔哩终端"));
                 add(new SettingSection("switch", "文字跑马灯", "marquee_enable", getString(R.string.setting_lab_marquee),

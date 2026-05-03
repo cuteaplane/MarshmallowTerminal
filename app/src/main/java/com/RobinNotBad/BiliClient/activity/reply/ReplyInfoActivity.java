@@ -76,7 +76,7 @@ public class ReplyInfoActivity extends BaseActivity {
 
         setPageName("评论详情");
 
-        if (SharedPreferencesUtil.getBoolean("ui_landscape", false)) {
+        if (false) {
             WindowManager windowManager = (WindowManager) getSystemService(Context.WINDOW_SERVICE);
             Display display = windowManager.getDefaultDisplay();
             DisplayMetrics metrics = new DisplayMetrics();

@@ -19,7 +19,12 @@ apply plugin: 'com.android.library'
 def SourcePath = 'src/main/'
 
 android {
-    compileSdkVersion 33
+    namespace 'master.flame.danmaku'
+    compileSdk 34
+
+    defaultConfig {
+        minSdk 26
+    }
 
     buildTypes {
         release {

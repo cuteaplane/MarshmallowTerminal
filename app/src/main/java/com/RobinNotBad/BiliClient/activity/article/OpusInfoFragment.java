@@ -65,7 +65,7 @@ public class OpusInfoFragment extends Fragment {
 
         recyclerView = view.findViewById(R.id.recyclerView);
 
-        if (SharedPreferencesUtil.getBoolean("ui_landscape", false)) {
+        if (false) {
             WindowManager windowManager = (WindowManager) view.getContext().getSystemService(Context.WINDOW_SERVICE);
             Display display = windowManager.getDefaultDisplay();
             DisplayMetrics metrics = new DisplayMetrics();

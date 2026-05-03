@@ -488,6 +488,11 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity
+            android:name=".compose.ui.ComposeSettingsActivity"
+            android:exported="false"
+            android:label="设置"
+            android:screenOrientation="portrait" />
         <meta-data
             android:name="com.xtc.unbind.clearUserData.white_list"
             android:value="true" />

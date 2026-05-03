@@ -115,7 +115,7 @@ public class SplashActivity extends Activity {
 
                     splashTextView.postDelayed(() -> {
                         startActivity(intent);
-                        CenterThreadPool.run(() -> AppInfoApi.check(SplashActivity.this));
+    //                    CenterThreadPool.run(() -> AppInfoApi.check(SplashActivity.this));
                         finish();
                     }, 100);
 

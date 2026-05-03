@@ -53,6 +53,8 @@ import com.RobinNotBad.BiliClient.api.LikeCoinFavApi;
 import com.RobinNotBad.BiliClient.api.PlayerApi;
 import com.RobinNotBad.BiliClient.api.VideoInfoApi;
 import com.RobinNotBad.BiliClient.api.WatchLaterApi;
+import com.RobinNotBad.BiliClient.compose.SettingKeys;
+import com.RobinNotBad.BiliClient.compose.ui.VideoInfoFragmentBridgeKt;
 import com.RobinNotBad.BiliClient.model.PlayerData;
 import com.RobinNotBad.BiliClient.model.VideoInfo;
 import com.RobinNotBad.BiliClient.ui.widget.RadiusBackgroundSpan;
@@ -171,12 +173,25 @@ public class VideoInfoFragment extends BaseFragment {
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+        // 新 UI 开关启用时直接返回 ComposeView
+        if (SharedPreferencesUtil.getBoolean(SettingKeys.NEW_UI_ENABLE, false)) {
+            return createComposeView(container);
+        }
         return inflater.inflate(R.layout.fragment_video_info, container, false);
     }
 
     @Override
     public void onViewCreated(@NonNull View rootview, Bundle savedInstanceState) {
         super.onViewCreated(rootview, savedInstanceState);
+
+        // 如果是 Compose 模式，rootview 已经是 ComposeView，数据在 Compose 内部加载
+        if (rootview instanceof androidx.compose.ui.platform.ComposeView) {
+            // 监听视频信息并赋值给 this.videoInfo，供 playClick() 等方法使用
+            TerminalContext.getInstance().getVideoInfoByAidOrBvId(aid, bvid)
+                    .observe(getViewLifecycleOwner(), (videoInfoResult) ->
+                            videoInfoResult.onSuccess((vi) -> this.videoInfo = vi));
+            return;
+        }
 
         TerminalContext.getInstance().getVideoInfoByAidOrBvId(aid, bvid).observe(getViewLifecycleOwner(), (videoInfoResult) -> videoInfoResult.onSuccess((videoInfo) -> {
             if (getLifecycle().getCurrentState() == Lifecycle.State.DESTROYED) return;
@@ -196,7 +211,7 @@ public class VideoInfoFragment extends BaseFragment {
 
     @SuppressLint("SetTextI18n")
     private void initView(View rootview) {
-        if (SharedPreferencesUtil.getBoolean("ui_landscape", false)) {
+        if (false) {
             WindowManager windowManager = (WindowManager) rootview.getContext().getSystemService(Context.WINDOW_SERVICE);
             Display display = windowManager.getDefaultDisplay();
             DisplayMetrics metrics = new DisplayMetrics();
@@ -566,6 +581,26 @@ public class VideoInfoFragment extends BaseFragment {
         }
     }
 
+    /**
+     * 创建 Compose 版视频详情页视图（新 UI 模式）
+     */
+    private View createComposeView(ViewGroup container) {
+        return VideoInfoFragmentBridgeKt.createComposeVideoInfoView(
+                this,
+                container,
+                aid,
+                bvid,
+                favLauncher,
+                () -> { playClick(); return null; },
+                () -> { downloadClick(); return null; },
+                () -> {
+                    Activity activity = getActivity();
+                    if (activity != null) activity.finish();
+                    return null;
+                }
+        );
+    }
+
 
     private SpannableString getTitleSpan() {
         String string = null;
@@ -608,7 +643,7 @@ public class VideoInfoFragment extends BaseFragment {
         return tag_str;
     }
 
-    private void playClick() {
+    void playClick() {
         if (SharedPreferencesUtil.getBoolean("first_play", true)) {
             SharedPreferencesUtil.putBoolean("first_play", false);
 

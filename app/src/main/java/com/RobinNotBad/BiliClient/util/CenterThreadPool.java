@@ -1,6 +1,5 @@
 package com.RobinNotBad.BiliClient.util;
 
-import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 
@@ -8,14 +7,10 @@ import androidx.core.util.Consumer;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
-import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.Callable;
-import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
 import java.util.concurrent.FutureTask;
-import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicReference;
 
 import kotlin.Unit;
 import kotlin.coroutines.Continuation;
@@ -37,31 +32,9 @@ public class CenterThreadPool {
     private static final boolean FORCE_DISABLED = false;
     private static final Handler MAIN_THREAD_HANDLER = new Handler(Looper.getMainLooper());
     private static final CoroutineScope COROUTINE_SCOPE;
-    private static final AtomicReference<ExecutorService> THREAD_POOL;
-
-    private static ExecutorService getThreadPoolInstance() {
-        if (THREAD_POOL == null) return null;
-        int bestThreadPoolSize = Runtime.getRuntime().availableProcessors();
-        while (THREAD_POOL.get() == null) {
-            THREAD_POOL.compareAndSet(null, new ThreadPoolExecutor(
-                    bestThreadPoolSize / 2,
-                    bestThreadPoolSize * 2,
-                    60,
-                    TimeUnit.SECONDS,
-                    new ArrayBlockingQueue<>(20)
-            ));
-        }
-        return THREAD_POOL.get();
-    }
 
     static {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.JELLY_BEAN_MR1) {
-            COROUTINE_SCOPE = null;
-            THREAD_POOL = new AtomicReference<>();
-        } else {
-            COROUTINE_SCOPE = CoroutineScopeKt.CoroutineScope((CoroutineContext) Dispatchers.getIO());
-            THREAD_POOL = null;
-        }
+        COROUTINE_SCOPE = CoroutineScopeKt.CoroutineScope((CoroutineContext) Dispatchers.getIO());
     }
 
 
@@ -72,24 +45,11 @@ public class CenterThreadPool {
      */
     public static void run(Runnable runnable) {
         try {
-            //能用协程用协程
-            if (COROUTINE_SCOPE != null) {
-                BuildersKt.launch(COROUTINE_SCOPE, EmptyCoroutineContext.INSTANCE, CoroutineStart.DEFAULT, (CoroutineScope scope, Continuation<? super Unit> continuation) -> {
-                    runnable.run();
-                    return Unit.INSTANCE;
-                });
-                //协程不可用时尝试以原生线程池运行
-            } else if (THREAD_POOL != null) {
-                ExecutorService service = getThreadPoolInstance();
-                if (service != null) service.submit(runnable);
-                else new Thread(runnable).start();
-            } else {
-                //都不可用再开线程
-                new Thread(runnable).start();
-            }
+            BuildersKt.launch(COROUTINE_SCOPE, EmptyCoroutineContext.INSTANCE, CoroutineStart.DEFAULT, (CoroutineScope scope, Continuation<? super Unit> continuation) -> {
+                runnable.run();
+                return Unit.INSTANCE;
+            });
         } catch (Throwable e) {
-            //最后再放手一博
-            //new Thread(runnable).start();
             e.printStackTrace();
         }
     }

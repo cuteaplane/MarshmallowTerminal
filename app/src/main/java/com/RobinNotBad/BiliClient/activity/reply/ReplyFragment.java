@@ -118,7 +118,7 @@ public class ReplyFragment extends RefreshListFragment {
         setForceSingleColumn();
         super.onViewCreated(view, savedInstanceState);
 
-        if (SharedPreferencesUtil.getBoolean("ui_landscape", false)) {
+        if (false) {
             WindowManager windowManager = (WindowManager) view.getContext().getSystemService(Context.WINDOW_SERVICE);
             Display display = windowManager.getDefaultDisplay();
             DisplayMetrics metrics = new DisplayMetrics();

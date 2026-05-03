@@ -7,7 +7,6 @@ import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.content.res.Configuration;
 import android.content.res.Resources;
-import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.DisplayMetrics;
@@ -16,7 +15,6 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
-import android.widget.ListView;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
 
@@ -58,9 +56,7 @@ public class BaseActivity extends AppCompatActivity {
     //调整页面边距，参考了hankmi的方式
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
-        setRequestedOrientation(SharedPreferencesUtil.getBoolean("ui_landscape", false)
-                ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
-                : ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
+        setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
 
         super.onCreate(savedInstanceState);
 
@@ -70,8 +66,7 @@ public class BaseActivity extends AppCompatActivity {
         WindowManager windowManager = (WindowManager) getSystemService(Context.WINDOW_SERVICE);
         Display display = windowManager.getDefaultDisplay();
         DisplayMetrics metrics = new DisplayMetrics();
-        if (Build.VERSION.SDK_INT >= 17) display.getRealMetrics(metrics);
-        else display.getMetrics(metrics);
+        display.getRealMetrics(metrics);
 
         int scrW = metrics.widthPixels;
         int scrH = metrics.heightPixels;
@@ -111,12 +106,8 @@ public class BaseActivity extends AppCompatActivity {
     public void setTopbarExit() {
         View view = findViewById(R.id.top);
         if (view == null) return;
-        if (Build.VERSION.SDK_INT > 17 && view.hasOnClickListeners()) return;
-        view.setOnClickListener(view1 -> {
-            if (Build.VERSION.SDK_INT < 17 || !isDestroyed()) {
-                finish();
-            }
-        });
+        if (view.hasOnClickListeners()) return;
+        view.setOnClickListener(view1 -> finish());
         Logu.d("debug", "set_exit");
     }
 
@@ -159,9 +150,7 @@ public class BaseActivity extends AppCompatActivity {
     @Override
     public boolean onKeyDown(int keyCode, KeyEvent event) {
         if (keyCode == KeyEvent.KEYCODE_MENU) {
-            if (Build.VERSION.SDK_INT < 17 || !isDestroyed()) {
-                finish();
-            }
+            finish();
         }
         return super.onKeyDown(keyCode, event);
     }
@@ -213,7 +202,6 @@ public class BaseActivity extends AppCompatActivity {
     }
 
     public void setDensity(int targetDensityDpi) {
-        if (Build.VERSION.SDK_INT < 17) return;
         Resources resources = getResources();
 
         if (resources.getConfiguration().densityDpi == targetDensityDpi) return;
@@ -242,9 +230,7 @@ public class BaseActivity extends AppCompatActivity {
     }
 
     public RecyclerView.LayoutManager getLayoutManager() {
-        return SharedPreferencesUtil.getBoolean("ui_landscape", false) && !force_single_column
-                ? new CustomGridManager(this, 3)
-                : new CustomLinearManager(this);
+        return new CustomLinearManager(this);
     }
 
     public void setForceSingleColumn() {

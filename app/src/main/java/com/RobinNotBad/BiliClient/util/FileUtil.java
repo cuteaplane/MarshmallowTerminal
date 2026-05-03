@@ -76,6 +76,8 @@ public class FileUtil {
     public static boolean checkStoragePermission() {
         int sdk = Build.VERSION.SDK_INT;
         if (sdk < 17) return true;
+        // API 30+ 使用 MediaStore 或自家媒体目录不需要 WRITE_EXTERNAL_STORAGE
+        if (sdk >= 30) return true;
         Context context = BiliTerminal.context;
         return ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED &&
                 ContextCompat.checkSelfPermission(context, Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;

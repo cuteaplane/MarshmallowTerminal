@@ -180,8 +180,7 @@ public class PlayerApi {
 
         playerData.danmakuUrl = "https://comment.bilibili.com/" + playerData.cid + ".xml";
 
-        boolean html5 = !download && SharedPreferencesUtil.getString("player", "").equals("mtvPlayer");
-        // html5方式现在已经仅对小电视播放器保留了
+        boolean html5 = false;
 
         String url = "https://api.bilibili.com/x/player/wbi/playurl?"
                 + "avid=" + playerData.aid
@@ -308,18 +307,6 @@ public class PlayerApi {
                     intent.putExtra("cids", cidArray);
                     intent.putExtra("currentPageIndex", playerData.currentPageIndex);
                 }
-                break;
-
-            case "mtvPlayer":
-                intent.setClassName(context.getString(R.string.player_package_mtv),
-                        "com.xinxiangshicheng.wearbiliplayer.cn.player.PlayerActivity");
-                intent.setAction(Intent.ACTION_VIEW);
-                intent.putExtra("cookie", SharedPreferencesUtil.getString("cookies", ""));
-                intent.putExtra("mode", (playerData.isLocal() ? "2" : "0"));
-                intent.putExtra("url", playerData.videoUrl);
-                intent.putExtra("danmaku", playerData.danmakuUrl);
-                intent.putExtra("title", playerData.title);
-                intent.putExtra("live_mode", playerData.isLive());
                 break;
 
             case "aliangPlayer":

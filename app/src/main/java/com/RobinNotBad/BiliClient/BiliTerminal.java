@@ -6,7 +6,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
-import android.os.Build;
 import android.util.DisplayMetrics;
 
 import androidx.annotation.Nullable;
@@ -99,7 +98,6 @@ public class BiliTerminal extends Application {
      */
     public static Context getFitDisplayContext(Context old) {
         float dpiTimes = SharedPreferencesUtil.getFloat("dpi", 1.0F);
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.JELLY_BEAN_MR1) return old;
         if (!DPI_FORCE_CHANGE && dpiTimes == 1.0F) return old;
         try {
             DisplayMetrics displayMetrics = old.getResources().getDisplayMetrics();

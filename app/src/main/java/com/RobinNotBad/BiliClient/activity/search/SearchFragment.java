@@ -151,9 +151,7 @@ public class SearchFragment extends Fragment {
     }
 
     public RecyclerView.LayoutManager getLayoutManager() {
-        return SharedPreferencesUtil.getBoolean("ui_landscape", false)
-                ? new CustomGridManager(requireContext(), 3)
-                : new CustomLinearManager(requireContext());
+        return new CustomLinearManager(requireContext());
     }
 
     public void update(String keyword) {

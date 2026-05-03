@@ -44,6 +44,7 @@ import android.widget.SeekBar;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.compose.ui.platform.ComposeView;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -75,6 +76,8 @@ import com.RobinNotBad.BiliClient.util.NetWorkUtil;
 import com.RobinNotBad.BiliClient.util.SharedPreferencesUtil;
 import com.RobinNotBad.BiliClient.util.StringUtil;
 import com.RobinNotBad.BiliClient.util.ToolsUtil;
+import com.RobinNotBad.BiliClient.compose.ui.PlayerController;
+import com.RobinNotBad.BiliClient.compose.ui.PlayerActivityBridgeKt;
 import com.google.android.material.snackbar.Snackbar;
 
 import org.greenrobot.eventbus.EventBus;
@@ -119,7 +122,7 @@ import okio.Sink;
 import tv.danmaku.ijk.media.player.IMediaPlayer;
 import tv.danmaku.ijk.media.player.IjkMediaPlayer;
 
-public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPreparedListener {
+public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPreparedListener, PlayerController {
     private boolean destroyed = false;
 
     private IjkMediaPlayer ijkPlayer;
@@ -215,10 +218,128 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
     private boolean questionShown = false;
     private LinearLayout interactionChoiceLayout;
 
+    // Compose 控制栏
+    private ComposeView composeControls;
+    // PlayerController 接口状态
+    private boolean controlsVisible = true;
+    private boolean speedPanelVisible = false;
+
+    // PlayerController 接口实现
+    @Override public boolean isPlaying() { return isPlaying; }
+    @Override public boolean isPrepared() { return isPrepared; }
+    @Override public boolean isLiveMode() { return isLiveMode; }
+    @Override public boolean isAudioOnlyMode() { return isAudioOnlyMode; }
+    @Override public boolean isDanmakuVisible() { return isDanmakuVisible; }
+    @Override public long getDuration() { return ijkPlayer != null ? ijkPlayer.getDuration() : 0; }
+    @Override public long getCurrentPosition() { return ijkPlayer != null ? ijkPlayer.getCurrentPosition() : 0; }
+    @Override public String getVideoTitle() { return text_title.getText().toString(); }
+    @Override public String getOnlineNumber() { return online_number; }
+    @Override public String getSubtitleText() { return text_subtitle.getText().toString(); }
+    @Override public float getCurrentSpeed() { return speed_values[seekbar_speed.getProgress()]; }
+    @Override public int getSpeedIndex() { return seekbar_speed.getProgress(); }
+    @Override public float[] getSpeedValues() { return speed_values; }
+    @Override public String[] getSpeedStrs() { return speed_strs; }
+
     @Override
     public void onBackPressed() {
         if (!SharedPreferencesUtil.getBoolean("back_disable", false))
             super.onBackPressed();
+    }
+
+    // ====== PlayerController 接口实现 ======
+
+    @Override
+    public void togglePlayPause() {
+        if (isPlaying) playerPause();
+        else playerResume();
+    }
+
+    @Override
+    public void seekTo(long position) {
+        if (ijkPlayer != null && isPrepared) {
+            ijkPlayer.seekTo(position);
+            if (hasDanmaku && mDanmakuView != null) {
+                mDanmakuView.seekTo(position);
+            }
+        }
+    }
+
+    @Override
+    public void toggleDanmaku() {
+        if (btn_danmaku != null) btn_danmaku.performClick();
+    }
+
+    @Override
+    public void toggleLoop() {
+        if (btn_loop != null) btn_loop.performClick();
+    }
+
+    @Override
+    public void toggleRotate() {
+        if (btn_rotate != null) btn_rotate.performClick();
+    }
+
+    @Override
+    public void showSubtitleSelector() {
+        if (btn_subtitle != null) btn_subtitle.performClick();
+    }
+
+    @Override
+    public void showQualitySelector() {
+        if (btn_quality != null) btn_quality.performClick();
+    }
+
+    @Override
+    public void showPageSelector() {
+        if (btn_page_selector != null) btn_page_selector.performClick();
+    }
+
+    @Override
+    public void showSpeedSelector() {
+        layout_speed.setVisibility(View.VISIBLE);
+    }
+
+    @Override
+    public void showDanmakuSend() {
+        if (btn_danmaku_send != null) btn_danmaku_send.performClick();
+    }
+
+    @Override
+    public void showViewpointSelector() {
+        if (btn_viewpoint != null) btn_viewpoint.performClick();
+    }
+
+    @Override
+    public void adjustVolume(int delta) {
+        if (audioManager != null) {
+            int maxVolume = audioManager.getStreamMaxVolume(STREAM_MUSIC);
+            int currentVolume = audioManager.getStreamVolume(STREAM_MUSIC);
+            int newVolume = Math.max(0, Math.min(maxVolume, currentVolume + delta));
+            audioManager.setStreamVolume(STREAM_MUSIC, newVolume, AudioManager.FLAG_SHOW_UI);
+        }
+    }
+
+    @Override
+    public void setSpeed(float speed) {
+        if (ijkPlayer != null) {
+            ijkPlayer.setSpeed(speed);
+        }
+        if (mDanmakuView != null) {
+            mDanmakuView.setSpeed(speed);
+        }
+        // 更新 seekbar_speed 位置
+        for (int i = 0; i < speed_values.length; i++) {
+            if (Math.abs(speed_values[i] - speed) < 0.01f) {
+                seekbar_speed.setProgress(i);
+                break;
+            }
+        }
+        text_speed.setText(String.format("x %.1f", speed).replace(",", "."));
+    }
+
+    @Override
+    public void finishPlayer() {
+        finish();
     }
 
     @Override
@@ -289,7 +410,7 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
         super.onCreate(savedInstanceState);
 
         screen_landscape = SharedPreferencesUtil.getBoolean("player_autolandscape", false)
-                || SharedPreferencesUtil.getBoolean("ui_landscape", false);
+                || false;
         if (SharedPreferencesUtil.getBoolean("dev_player_rotate_software", false) && screen_landscape) {
             MsgUtil.showMsg("不支持默认横屏！");
             screen_landscape = false;
@@ -300,6 +421,7 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
 
         setContentView(R.layout.activity_player);
         findview();
+        PlayerActivityBridgeKt.setupComposeControls(this, composeControls);
         if (!getExtras()) {
             finish();
             return;
@@ -307,7 +429,7 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
 
         initUI();
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP && SharedPreferencesUtil.getBoolean(SharedPreferencesUtil.PLAYER_MEDIA_SESSION_ENABLE, false)) {
+        if (SharedPreferencesUtil.getBoolean(SharedPreferencesUtil.PLAYER_MEDIA_SESSION_ENABLE, false)) {
             initMediaSession();
         }
 
@@ -315,11 +437,8 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
 
         ijkPlayer = new IjkMediaPlayer();
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            batteryManager = (BatteryManager) getSystemService(BATTERY_SERVICE);
-            batteryView.setPower(batteryManager.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY));
-        } else
-            batteryView.setVisibility(View.GONE);
+        batteryManager = (BatteryManager) getSystemService(BATTERY_SERVICE);
+        batteryView.setPower(batteryManager.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY));
 
         loop_enabled = SharedPreferencesUtil.getBoolean("player_loop", false);
         // 从设置读取听视频模式的默认值
@@ -459,6 +578,8 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
         text_subtitle = findViewById(R.id.text_subtitle);
         text_audio_title = findViewById(R.id.audio_title);
         text_audio_subtitle = findViewById(R.id.audio_subtitle);
+
+        composeControls = findViewById(R.id.compose_controls);
     }
 
     @SuppressLint("ClickableViewAccessibility")
@@ -680,7 +801,7 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
     }
 
     @SuppressLint("SetTextI18n")
-    private void showcon() {
+    public void showcon() {
         right_control.setVisibility(View.VISIBLE);
         layout_top.setVisibility(View.VISIBLE);
         bottom_buttons.setVisibility(View.VISIBLE);
@@ -691,9 +812,7 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
             text_speed.setVisibility(View.VISIBLE);
             updateDebugButtonVisibility();
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            batteryView.setPower(batteryManager.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY));
-        }
+        batteryView.setPower(batteryManager.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY));
         if (screen_round) {
             text_progress.setGravity(Gravity.NO_GRAVITY);
             text_progress.setPadding(ToolsUtil.dp2px(24f), 0, 0, 0);
@@ -724,6 +843,8 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
         if (menu_opened)
             btn_menu.performClick();
     };
+
+    public Runnable hideconRunnable() { return hidecon; }
 
     private void setDisplay() {
         Logu.v("创建播放器");
@@ -764,7 +885,7 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
         }
 
         Logu.v("准备设置显示");
-        if (SharedPreferencesUtil.getBoolean("player_display", Build.VERSION.SDK_INT < 26)) { // Texture
+        if (SharedPreferencesUtil.getBoolean("player_display", false)) { // TextureView
             Logu.v("使用texture模式");
             surfaceTimer = new Timer();
             surfaceTimer.schedule(new TimerTask() {
@@ -875,7 +996,7 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
                     mDanmakuView.pause();
                 }
                 btn_control.setImageResource(R.drawable.btn_player_play);
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP && mediaSession != null) {
+                if (mediaSession != null) {
                     updateMediaSessionPlaybackState();
                 }
             }
@@ -1048,7 +1169,7 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
 
         ijkPlayer.start();
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP && mediaSession != null) {
+        if (mediaSession != null) {
             updateMediaSessionMetadata();
             updateMediaSessionPlaybackState();
         }
@@ -1143,7 +1264,7 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
                             viewPointAdapter.updateCurrentPosition((int) curr_sec);
                         }
 
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP && mediaSession != null) {
+                        if (mediaSession != null) {
                             updateMediaSessionPlaybackState();
                         }
                     }
@@ -1574,7 +1695,7 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
                 root_layout.setPivotY(0);
                 root_layout.setX(screen_landscape ? screen_height : 0);
                 root_layout.setRotation(screen_landscape ? 90 : 0);
-                if (SharedPreferencesUtil.getBoolean("player_display", Build.VERSION.SDK_INT < 26)) {
+                if (SharedPreferencesUtil.getBoolean("player_display", false)) {
                     if (textureView != null) {
                         Matrix matrix = new Matrix();
                         textureView.getTransform(matrix);
@@ -1628,7 +1749,7 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
         }
         if (btn_control != null)
             btn_control.setImageResource(R.drawable.btn_player_play);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP && mediaSession != null) {
+        if (mediaSession != null) {
             updateMediaSessionPlaybackState();
         }
     }
@@ -1643,7 +1764,7 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
         }
         if (btn_control != null)
             btn_control.setImageResource(R.drawable.btn_player_pause);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP && mediaSession != null) {
+        if (mediaSession != null) {
             updateMediaSessionPlaybackState();
         }
     }
@@ -1725,12 +1846,12 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
             liveWebSocket = null;
         }
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP && mediaSession != null) {
+        if (mediaSession != null) {
             mediaSession.release();
             mediaSession = null;
         }
 
-        setRequestedOrientation(SharedPreferencesUtil.getBoolean("ui_landscape", false)
+        setRequestedOrientation(false
                 ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
                 : ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
 
@@ -1813,9 +1934,6 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
 
     @SuppressLint("WrongConstant")
     private void initMediaSession() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) {
-            return;
-        }
         mediaSession = new MediaSession(this, "BiliClientPlayer");
         mediaSession.setFlags(MediaSession.FLAG_HANDLES_MEDIA_BUTTONS | MediaSession.FLAG_HANDLES_TRANSPORT_CONTROLS);
         mediaSession.setCallback(new MediaSession.Callback() {
@@ -1874,7 +1992,7 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
     }
 
     private void updateMediaSessionMetadata() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP || mediaSession == null) {
+        if (mediaSession == null) {
             return;
         }
         MediaMetadata.Builder metadataBuilder = new MediaMetadata.Builder();
@@ -1888,7 +2006,7 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
     }
 
     private void updateMediaSessionPlaybackState() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP || mediaSession == null) {
+        if (mediaSession == null) {
             return;
         }
         int state = isPlaying ? PlaybackState.STATE_PLAYING : PlaybackState.STATE_PAUSED;
@@ -1973,7 +2091,7 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
 
         RelativeLayout.LayoutParams params = new RelativeLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT);
-        if (SharedPreferencesUtil.getBoolean("player_display", Build.VERSION.SDK_INT < 26)) {
+        if (SharedPreferencesUtil.getBoolean("player_display", false)) {
             textureView = new TextureView(this);
             textureView.setSurfaceTextureListener(new TextureView.SurfaceTextureListener() {
                 @Override
@@ -3145,19 +3263,5 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
         InteractionDebugActivity.setInteractionData(interactionData);
         Intent intent = new Intent(this, InteractionDebugActivity.class);
         startActivity(intent);
-    }
-
-    @Override
-    public void finish() {
-        if (isPlaying)
-            playerPause();
-        if (ijkPlayer != null) {
-            Intent result = new Intent();
-            result.putExtra("progress", (int) ijkPlayer.getCurrentPosition());
-            Logu.d("进度回传", String.valueOf(ijkPlayer.getCurrentPosition()));
-            setResult(RESULT_OK, result);
-        } else
-            setResult(RESULT_CANCELED);
-        super.finish();
     }
 }

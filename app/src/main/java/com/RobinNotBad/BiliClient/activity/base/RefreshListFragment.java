@@ -136,7 +136,7 @@ public class RefreshListFragment extends BaseFragment {
     }
 
     public RecyclerView.LayoutManager getLayoutManager() {
-        return SharedPreferencesUtil.getBoolean("ui_landscape", false) && !force_single_column
+        return !force_single_column
                 ? new CustomGridManager(requireContext(), 3)
                 : new CustomLinearManager(requireContext());
     }

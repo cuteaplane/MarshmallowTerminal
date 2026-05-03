@@ -14,6 +14,9 @@ import com.RobinNotBad.BiliClient.R;
 import com.RobinNotBad.BiliClient.activity.base.BaseActivity;
 import com.RobinNotBad.BiliClient.activity.reply.ReplyFragment;
 import com.RobinNotBad.BiliClient.adapter.viewpager.ViewPagerFragmentAdapter;
+import com.RobinNotBad.BiliClient.compose.SettingKeys;
+
+import com.RobinNotBad.BiliClient.compose.ui.ComposeVideoRcmdFragment;
 import com.RobinNotBad.BiliClient.event.ReplyEvent;
 import com.RobinNotBad.BiliClient.helper.TutorialHelper;
 import com.RobinNotBad.BiliClient.util.AnimationUtils;
@@ -95,6 +98,12 @@ public class VideoInfoActivity extends BaseActivity {
         TerminalContext.getInstance().getVideoInfoByAidOrBvId(aid, bvid).observe(this, (result) -> result.onSuccess((videoInfo) -> {
             aid = videoInfo.aid;
             bvid = videoInfo.bvid;
+
+            // 新 UI 模式：隐藏 2233 图，Compose Fragment 自带圈圈进度
+            if (SharedPreferencesUtil.getBoolean(SettingKeys.NEW_UI_ENABLE, false)) {
+                loading.setVisibility(View.GONE);
+            }
+
             fragmentList = new ArrayList<>(3);
             contentFragment = VideoInfoFragment.newInstance(videoInfo.aid, bvid);
             fragmentList.add(contentFragment);
@@ -102,8 +111,12 @@ public class VideoInfoActivity extends BaseActivity {
             replyFragment.setManager(videoInfo.staff);
             fragmentList.add(replyFragment);
             if (SharedPreferencesUtil.getBoolean("related_enable", true)) {
-                VideoRcmdFragment vrFragment = VideoRcmdFragment.newInstance(videoInfo.aid);
-                fragmentList.add(vrFragment);
+                boolean newUi = SharedPreferencesUtil.getBoolean(SettingKeys.NEW_UI_ENABLE, false);
+                if (newUi) {
+                    fragmentList.add(ComposeVideoRcmdFragment.newInstance(videoInfo.aid));
+                } else {
+                    fragmentList.add(VideoRcmdFragment.newInstance(videoInfo.aid));
+                }
             }
             viewPager.setOffscreenPageLimit(fragmentList.size());
             ViewPagerFragmentAdapter vpfAdapter = new ViewPagerFragmentAdapter(getSupportFragmentManager(), fragmentList);

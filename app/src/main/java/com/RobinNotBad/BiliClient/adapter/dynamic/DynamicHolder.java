@@ -7,7 +7,6 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
-import android.os.Build;
 import android.text.TextUtils;
 import android.view.View;
 import android.widget.ImageView;
@@ -372,11 +371,7 @@ public class DynamicHolder extends RecyclerView.ViewHolder {
                 });
                 content.setOnClickListener(view -> {
                     View targetView = (isChild ? itemView.findViewById(R.id.dynamic_child) : itemView);
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.ICE_CREAM_SANDWICH_MR1) {
-                        targetView.callOnClick();
-                    } else {
-                        targetView.performClick();
-                    }
+                    targetView.callOnClick();
                 });
             }
         } else {

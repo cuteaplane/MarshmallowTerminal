@@ -4,9 +4,11 @@ version = '0.0.1-SNAPSHOT'
 group = 'com.netease.hearttouch'
 
 android {
-    compileSdk 33
-    
+    namespace 'com.netease.hearttouch.hearttouch'
+    compileSdk 34
+
     defaultConfig {
+        minSdk 26
         versionCode 3
         versionName "0.0.3"
     }

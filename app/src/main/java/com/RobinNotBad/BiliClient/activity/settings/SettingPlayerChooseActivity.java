@@ -23,10 +23,10 @@ import java.util.Map;
 public class SettingPlayerChooseActivity extends BaseActivity {
 
     String playerCurr = SharedPreferencesUtil.getString("player", "null");
-    MaterialCardView terminalPlayer, mtvPlayer, aliangPlayer, qn_choose;
+    MaterialCardView terminalPlayer, aliangPlayer, qn_choose;
     ArrayList<MaterialCardView> cardViewList;
     int checkPosition = -1;
-    final String[] playerList = {"null", "terminalPlayer", "mtvPlayer", "aliangPlayer"};
+    final String[] playerList = {"null", "terminalPlayer", "aliangPlayer"};
 
     private boolean just_create = true;
 
@@ -39,7 +39,6 @@ public class SettingPlayerChooseActivity extends BaseActivity {
         asyncInflate(R.layout.activity_setting_player_choose, (layoutView, resId) -> {
 
             terminalPlayer = findViewById(R.id.terminalPlayer);
-            mtvPlayer = findViewById(R.id.mtvPlayer);
             aliangPlayer = findViewById(R.id.aliangPlayer);
             qn_choose = findViewById(R.id.qn_choose);
 
@@ -47,7 +46,6 @@ public class SettingPlayerChooseActivity extends BaseActivity {
 
             cardViewList = new ArrayList<>();
             cardViewList.add(terminalPlayer);
-            cardViewList.add(mtvPlayer);
             cardViewList.add(aliangPlayer);
 
             for (int i = 1; i < playerList.length; i++) {
@@ -124,9 +122,6 @@ public class SettingPlayerChooseActivity extends BaseActivity {
                 case "terminalPlayer":
                     if (playerCurr.equals("null"))
                         startActivity(new Intent(this, SettingTerminalPlayerActivity.class));
-                    break;
-                case "mtvPlayer":
-                    MsgUtil.showDialog("提醒", "不再推荐使用小电视播放器，许多功能已不再支持，推荐使用内置播放器", -1);
                     break;
 
                 case "aliangPlayer":

@@ -8,9 +8,11 @@ import android.text.TextUtils;
 import android.util.Log;
 import android.util.Pair;
 import android.view.KeyEvent;
+import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
 
+import androidx.compose.ui.platform.ComposeView;
 import androidx.lifecycle.Lifecycle;
 
 import com.RobinNotBad.BiliClient.BiliTerminal;
@@ -23,6 +25,10 @@ import com.RobinNotBad.BiliClient.activity.message.MessageActivity;
 import com.RobinNotBad.BiliClient.activity.search.SearchActivity;
 import com.RobinNotBad.BiliClient.activity.settings.SettingMainActivity;
 import com.RobinNotBad.BiliClient.activity.settings.login.LoginActivity;
+import com.RobinNotBad.BiliClient.compose.SettingKeys;
+import com.RobinNotBad.BiliClient.compose.ui.ComposeMenuScreenKt;
+import com.RobinNotBad.BiliClient.compose.ui.ComposeSettingsActivity;
+import com.RobinNotBad.BiliClient.compose.ui.MenuActivityBridgeKt;
 import com.RobinNotBad.BiliClient.activity.user.MySpaceActivity;
 import com.RobinNotBad.BiliClient.activity.video.PopularActivity;
 import com.RobinNotBad.BiliClient.activity.video.PreciousActivity;
@@ -66,7 +72,7 @@ public class MenuActivity extends BaseActivity {
         put("myspace", new Pair<>("我的", MySpaceActivity.class));
         put("message", new Pair<>("消息", MessageActivity.class));
         put("local", new Pair<>("缓存", LocalListActivity.class));
-        put("settings", new Pair<>("设置", SettingMainActivity.class));
+        put("settings", new Pair<>("设置", ComposeSettingsActivity.class));
     }};
 
     long time;
@@ -75,6 +81,13 @@ public class MenuActivity extends BaseActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        // 新 UI 开关启用时加载 Compose 版本
+        if (SharedPreferencesUtil.getBoolean(SettingKeys.NEW_UI_ENABLE, false)) {
+            loadComposeMenu();
+            return;
+        }
+
         setContentView(R.layout.activity_menu);
 
 
@@ -201,25 +214,28 @@ public class MenuActivity extends BaseActivity {
         }
     }
 
-    private void killAndJump(String name) {
+    public void killAndJump(String name) {
         if (btnNames.containsKey(name) && !Objects.equals(name, from)) {
             InstanceActivity instance = BiliTerminal.getInstanceActivityOnTop();
-            if (instance != null && instance.getLifecycle().getCurrentState() != Lifecycle.State.DESTROYED)
+            if (instance != null && instance.getLifecycle().getCurrentState() != Lifecycle.State.DESTROYED) {
                 instance.finish();
+                instance.overridePendingTransition(0, 0);
+            }
 
             Intent intent = new Intent();
             intent.setClass(MenuActivity.this, Objects.requireNonNull(btnNames.get(name)).second);
             intent.putExtra("from", name);
             startActivity(intent);
+            overridePendingTransition(R.anim.anim_activity_in_down, 0);
             Glide.get(BiliTerminal.context).clearMemory();
         } else {
             switch (name) {
-                case "exit": //退出按钮
+                case "exit":
                     InstanceActivity instance = BiliTerminal.getInstanceActivityOnTop();
                     if (instance != null && !instance.isDestroyed()) instance.finish();
                     Process.killProcess(Process.myPid());
                     break;
-                case "login": //登录按钮
+                case "login":
                     Intent intent = new Intent();
                     intent.setClass(MenuActivity.this, LoginActivity.class);
                     startActivity(intent);
@@ -227,6 +243,20 @@ public class MenuActivity extends BaseActivity {
             }
         }
         finish();
+    }
+
+    @android.annotation.SuppressLint("MissingInflatedId")
+    private void loadComposeMenu() {
+        ComposeView cv = new ComposeView(this);
+        cv.setLayoutParams(new ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+        ));
+        cv.setId(View.generateViewId());
+        MenuActivityBridgeKt.setupComposeMenu(this, cv);
+
+        // 替换原布局
+        setContentView(cv);
     }
 
     private List<String> getDefaultSortList() {

@@ -3,7 +3,6 @@ package com.RobinNotBad.BiliClient.activity.update;
 import android.annotation.SuppressLint;
 import android.content.Intent;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.util.Log;
@@ -95,13 +94,11 @@ public class UpdateInstallActivity extends BaseActivity {
     }
 
     private boolean checkRequestInstallPermission() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            if (!getPackageManager().canRequestPackageInstalls()) {
-                Intent intent = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES);
-                intent.setData(Uri.parse("package:" + getPackageName()));
-                startActivity(intent);
-                return false;
-            }
+        if (!getPackageManager().canRequestPackageInstalls()) {
+            Intent intent = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES);
+            intent.setData(Uri.parse("package:" + getPackageName()));
+            startActivity(intent);
+            return false;
         }
         return true;
     }
@@ -113,22 +110,13 @@ public class UpdateInstallActivity extends BaseActivity {
                 return;
             }
             Intent intent = new Intent(Intent.ACTION_VIEW);
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                intent.setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                Uri contentUri = FileProvider.getUriForFile(UpdateInstallActivity.this, BuildConfig.APPLICATION_ID + ".FileProvider", new File(path));
-                intent.setDataAndType(contentUri, "application/vnd.android.package-archive");
-            } else {
-                intent.setDataAndType(Uri.fromFile(new File(path)), "application/vnd.android.package-archive");
-                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            }
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+            intent.setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            Uri contentUri = FileProvider.getUriForFile(UpdateInstallActivity.this, BuildConfig.APPLICATION_ID + ".FileProvider", new File(path));
+            intent.setDataAndType(contentUri, "application/vnd.android.package-archive");
+            if (getPackageManager().canRequestPackageInstalls()) {
                 startActivity(intent);
             } else {
-                if (getPackageManager().canRequestPackageInstalls()) {
-                    startActivity(intent);
-                } else {
-                    Toast.makeText(UpdateInstallActivity.this, "没有授予请求安装应用权限", Toast.LENGTH_SHORT).show();
-                }
+                Toast.makeText(UpdateInstallActivity.this, "没有授予请求安装应用权限", Toast.LENGTH_SHORT).show();
             }
         } catch (Throwable th) {
             Log.e("BiliClient", th.toString());
