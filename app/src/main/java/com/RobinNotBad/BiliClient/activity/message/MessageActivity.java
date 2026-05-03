@@ -14,6 +14,8 @@ import com.RobinNotBad.BiliClient.activity.base.InstanceActivity;
 import com.RobinNotBad.BiliClient.adapter.message.PrivateMsgSessionsAdapter;
 import com.RobinNotBad.BiliClient.api.MessageApi;
 import com.RobinNotBad.BiliClient.api.PrivateMsgApi;
+import com.RobinNotBad.BiliClient.compose.SettingKeys;
+import com.RobinNotBad.BiliClient.compose.ui.ComposeMessageFragment;
 import com.RobinNotBad.BiliClient.helper.TutorialHelper;
 import com.RobinNotBad.BiliClient.model.PrivateMsgSession;
 import com.RobinNotBad.BiliClient.model.UserInfo;
@@ -36,6 +38,15 @@ public class MessageActivity extends InstanceActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        if (SharedPreferencesUtil.getBoolean(SettingKeys.NEW_UI_ENABLE, false)) {
+            // Compose 模式：用 ComposeMessageFragment 替换整个内容区
+            ComposeMessageFragment composeFragment = ComposeMessageFragment.newInstance();
+            getSupportFragmentManager().beginTransaction()
+                    .replace(android.R.id.content, composeFragment)
+                    .commit();
+            return;
+        }
 
         asyncInflate(R.layout.activity_message, (layoutView, resId) -> {
             SwipeRefreshLayout swipeRefreshLayout = findViewById(R.id.swipeRefreshLayout);
