@@ -1,6 +1,6 @@
 # BiliClient Compose 迁移进度报告
 
-> 最后更新：2026-05-02
+> 最后更新：2026-05-03
 > 目标：将 Activity/Fragment/XML 传统 UI 逐步替换为 Jetpack Compose Material3
 
 ---
@@ -73,8 +73,8 @@
 
 | 任务 | 状态 | 备注 |
 |------|------|------|
-| `PlayerSettingsScreen` 顶栏统一 | **本回合完成** | 改为纯黑+白字+箭头+粗体时钟 |
 | ActionItem 点击修复确认 | **编译通过，待 APK 实测** | `@OptIn(ExperimentalMaterial3Api)` + `Surface(onClick)` |
+| 评论区 Compose 化 | **待开始** | `ReplyFragment.kt` 还没动 |
 
 ---
 
@@ -85,7 +85,7 @@
 | 优先级 | 任务 | 说明 |
 |--------|------|------|
 | P0 | **设置页 ActionItem 点击实测确认** | 修复后需重新安装 APK 验证 |
-| P0 | **详情页 `RelatedFragment` 卡片统一** | `ComposeVideoRcmdFragment.kt` 已创建但需要验证卡片样式与推荐页一致 |
+| ~~P0~~ | ~~**详情页 `RelatedFragment` 卡片统一**~~ | ✅ 已完成 — RelatedCard 排版（字号/字重/图标/透明度/间距）已对齐 RecommendFragment.VideoCardItem |
 | P1 | **缓存按钮完整流程** | 目前 onDownloadClick 通过 bridge 调用 Fragment 方法，需验证下载流程无误 |
 | P1 | **评论区 Compose 化** | `ReplyFragment.kt` 还没动，仍在用旧 XML 布局 |
 
