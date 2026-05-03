@@ -21,6 +21,8 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.RobinNotBad.BiliClient.R;
 import com.RobinNotBad.BiliClient.activity.ImageViewerActivity;
+import com.RobinNotBad.BiliClient.activity.reply.ReplyFragment;
+import com.RobinNotBad.BiliClient.compose.ui.ComposeReplyFragment;
 import com.RobinNotBad.BiliClient.activity.settings.SettingPlayerChooseActivity;
 import com.RobinNotBad.BiliClient.activity.video.JumpToPlayerActivity;
 import com.RobinNotBad.BiliClient.adapter.video.MediaEpisodeAdapter;
@@ -234,7 +236,13 @@ public class BangumiInfoFragment extends Fragment {
             rootView.findViewById(R.id.episodes).setVisibility(View.GONE);    //未上线的番剧Activity activity = getActivity();
             Activity activity = requireActivity();
             if (activity instanceof VideoInfoActivity) {
-                ((VideoInfoActivity) activity).replyFragment.setRefreshing(false);
+                VideoInfoActivity vActivity = (VideoInfoActivity) activity;
+                Fragment rf = vActivity.replyFragment;
+                if (rf instanceof ReplyFragment) {
+                    ((ReplyFragment) rf).setRefreshing(false);
+                } else if (rf instanceof ComposeReplyFragment) {
+                    ((ComposeReplyFragment) rf).setRefreshing(false);
+                }
             }
             return;
         }

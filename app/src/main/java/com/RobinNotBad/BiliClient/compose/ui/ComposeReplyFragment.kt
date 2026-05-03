@@ -83,6 +83,14 @@ class ComposeReplyFragment : Fragment() {
     private var loaded = false
     private var replyType = ReplyApi.REPLY_TYPE_VIDEO
 
+    fun setReplyType(type: Int) {
+        replyType = type
+    }
+
+    fun setRefreshing(refreshing: Boolean) {
+        _isRefreshing.value = refreshing
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         arguments?.let {

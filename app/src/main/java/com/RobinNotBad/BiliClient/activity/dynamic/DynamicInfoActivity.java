@@ -13,12 +13,15 @@ import androidx.viewpager.widget.ViewPager;
 import com.RobinNotBad.BiliClient.R;
 import com.RobinNotBad.BiliClient.activity.base.BaseActivity;
 import com.RobinNotBad.BiliClient.activity.reply.ReplyFragment;
+import com.RobinNotBad.BiliClient.compose.SettingKeys;
+import com.RobinNotBad.BiliClient.compose.ui.ComposeReplyFragment;
 import com.RobinNotBad.BiliClient.adapter.viewpager.ViewPagerFragmentAdapter;
 import com.RobinNotBad.BiliClient.api.ReplyApi;
 import com.RobinNotBad.BiliClient.event.ReplyEvent;
 import com.RobinNotBad.BiliClient.helper.TutorialHelper;
 import com.RobinNotBad.BiliClient.util.AnimationUtils;
 import com.RobinNotBad.BiliClient.util.MsgUtil;
+import com.RobinNotBad.BiliClient.util.SharedPreferencesUtil;
 import com.RobinNotBad.BiliClient.util.TerminalContext;
 
 import org.greenrobot.eventbus.Subscribe;
@@ -32,7 +35,7 @@ import java.util.List;
 
 public class DynamicInfoActivity extends BaseActivity {
 
-    ReplyFragment rFragment;
+    Fragment rFragment;
     private long seek_reply;
 
     @SuppressLint({"MissingInflatedId", "InflateParams"})
@@ -54,9 +57,16 @@ public class DynamicInfoActivity extends BaseActivity {
                     List<Fragment> fragmentList = new ArrayList<>();
                     DynamicInfoFragment diFragment = DynamicInfoFragment.newInstance(id);
                     fragmentList.add(diFragment);
-                    rFragment = ReplyFragment.newInstance(dynamic.comment_id, dynamic.comment_type, dynamic.stats.reply, seek_reply, dynamic.userInfo.mid);
-                    rFragment.setManager(dynamic.userInfo);
-                    rFragment.replyType = ReplyApi.REPLY_TYPE_DYNAMIC;
+                    boolean newUi = SharedPreferencesUtil.getBoolean(SettingKeys.NEW_UI_ENABLE, false);
+                    if (newUi) {
+                        rFragment = ComposeReplyFragment.newInstance(dynamic.comment_id, dynamic.comment_type, dynamic.stats.reply, seek_reply, dynamic.userInfo.mid);
+                        ((ComposeReplyFragment) rFragment).setManager(dynamic.userInfo);
+                        ((ComposeReplyFragment) rFragment).setReplyType(ReplyApi.REPLY_TYPE_DYNAMIC);
+                    } else {
+                        rFragment = ReplyFragment.newInstance(dynamic.comment_id, dynamic.comment_type, dynamic.stats.reply, seek_reply, dynamic.userInfo.mid);
+                        ((ReplyFragment) rFragment).setManager(dynamic.userInfo);
+                        ((ReplyFragment) rFragment).replyType = ReplyApi.REPLY_TYPE_DYNAMIC;
+                    }
                     fragmentList.add(rFragment);
                     ViewPagerFragmentAdapter vpfAdapter = new ViewPagerFragmentAdapter(getSupportFragmentManager(), fragmentList);
                     ViewPager viewPager = findViewById(R.id.viewPager);
@@ -87,7 +97,9 @@ public class DynamicInfoActivity extends BaseActivity {
 
     @Subscribe(threadMode = ThreadMode.ASYNC, sticky = true, priority = 1)
     public void onEvent(ReplyEvent event) {
-        rFragment.notifyReplyInserted(event);
+        if (rFragment instanceof ReplyFragment) {
+            ((ReplyFragment) rFragment).notifyReplyInserted(event);
+        }
     }
 
     @Override

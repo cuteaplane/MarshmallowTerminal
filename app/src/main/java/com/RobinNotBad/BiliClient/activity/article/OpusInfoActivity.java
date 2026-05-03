@@ -13,12 +13,15 @@ import com.RobinNotBad.BiliClient.R;
 import com.RobinNotBad.BiliClient.activity.base.BaseActivity;
 import com.RobinNotBad.BiliClient.activity.dynamic.DynamicInfoActivity;
 import com.RobinNotBad.BiliClient.activity.reply.ReplyFragment;
+import com.RobinNotBad.BiliClient.compose.SettingKeys;
+import com.RobinNotBad.BiliClient.compose.ui.ComposeReplyFragment;
 import com.RobinNotBad.BiliClient.adapter.viewpager.ViewPagerFragmentAdapter;
 import com.RobinNotBad.BiliClient.event.ReplyEvent;
 import com.RobinNotBad.BiliClient.helper.TutorialHelper;
 import com.RobinNotBad.BiliClient.model.Opus;
 import com.RobinNotBad.BiliClient.util.AnimationUtils;
 import com.RobinNotBad.BiliClient.util.MsgUtil;
+import com.RobinNotBad.BiliClient.util.SharedPreferencesUtil;
 import com.RobinNotBad.BiliClient.util.TerminalContext;
 
 import org.greenrobot.eventbus.Subscribe;
@@ -30,7 +33,7 @@ import java.util.List;
 public class OpusInfoActivity extends BaseActivity {
     private long oid;
 
-    private ReplyFragment replyFragment;
+    private Fragment replyFragment;
     private long seek_reply;
 
     private ImageView loadingView;
@@ -68,8 +71,14 @@ public class OpusInfoActivity extends BaseActivity {
                     OpusInfoFragment oiFragment = OpusInfoFragment.newInstance(oid);
                     fragmentList.add(oiFragment);
 
-                    replyFragment = ReplyFragment.newInstance(opus.commentId, opus.commentType, opus.stats.reply, seek_reply, opus.upInfo.mid);
-                    replyFragment.setManager(opus.upInfo);
+                    boolean newUi = SharedPreferencesUtil.getBoolean(SettingKeys.NEW_UI_ENABLE, false);
+                    if (newUi) {
+                        replyFragment = ComposeReplyFragment.newInstance(opus.commentId, opus.commentType, opus.stats.reply, seek_reply, opus.upInfo.mid);
+                        ((ComposeReplyFragment) replyFragment).setManager(opus.upInfo);
+                    } else {
+                        replyFragment = ReplyFragment.newInstance(opus.commentId, opus.commentType, opus.stats.reply, seek_reply, opus.upInfo.mid);
+                        ((ReplyFragment) replyFragment).setManager(opus.upInfo);
+                    }
                     fragmentList.add(replyFragment);
 
                     ViewPagerFragmentAdapter vpfAdapter = new ViewPagerFragmentAdapter(getSupportFragmentManager(), fragmentList);
