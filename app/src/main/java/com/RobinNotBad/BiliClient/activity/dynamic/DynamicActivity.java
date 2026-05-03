@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.Log;
+import android.view.View;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -16,6 +17,8 @@ import com.RobinNotBad.BiliClient.activity.base.RefreshMainActivity;
 import com.RobinNotBad.BiliClient.adapter.dynamic.DynamicAdapter;
 import com.RobinNotBad.BiliClient.adapter.dynamic.DynamicHolder;
 import com.RobinNotBad.BiliClient.api.DynamicApi;
+import com.RobinNotBad.BiliClient.compose.SettingKeys;
+import com.RobinNotBad.BiliClient.compose.ui.ComposeDynamicFragment;
 import com.RobinNotBad.BiliClient.helper.TutorialHelper;
 import com.RobinNotBad.BiliClient.model.Dynamic;
 import com.RobinNotBad.BiliClient.util.CenterThreadPool;
@@ -154,10 +157,24 @@ public class DynamicActivity extends RefreshMainActivity {
         });
     }
 
+    ComposeDynamicFragment composeDynamicFragment;
+
     @SuppressLint("MissingInflatedId")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        if (SharedPreferencesUtil.getBoolean(SettingKeys.NEW_UI_ENABLE, false)) {
+            // Compose 模式：用 ComposeDynamicFragment 替换动态列表
+            findViewById(R.id.swipeRefreshLayout).setVisibility(View.GONE);
+            findViewById(R.id.emptyTip).setVisibility(View.GONE);
+            composeDynamicFragment = ComposeDynamicFragment.newInstance();
+            getSupportFragmentManager().beginTransaction()
+                    .replace(R.id.fragment_container, composeDynamicFragment)
+                    .commit();
+            setPageName("动态");
+            return;
+        }
 
         setMenuClick();
         Log.e("debug", "进入动态页");
