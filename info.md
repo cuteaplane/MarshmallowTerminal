@@ -87,7 +87,7 @@
 | P0 | **设置页 ActionItem 点击实测确认** | 修复后需重新安装 APK 验证 |
 | ~~P0~~ | ~~**详情页 `RelatedFragment` 卡片统一**~~ | ✅ 已完成 — RelatedCard 排版（字号/字重/图标/透明度/间距）已对齐 RecommendFragment.VideoCardItem |
 | P1 | **缓存按钮完整流程** | 目前 onDownloadClick 通过 bridge 调用 Fragment 方法，需验证下载流程无误 |
-| P1 | **评论区 Compose 化** | `ReplyFragment.kt` 还没动，仍在用旧 XML 布局 |
+| P1 | **评论区 Compose 化** | ✅ 已完成 — `ComposeReplyFragment`（UP标识/等级徽章/粉丝铭牌/大会员颜色/点赞/删除/子回复/图片），VideoInfoActivity/DynamicInfoActivity/OpusInfoActivity 全面适配 new_ui_enable |
 
 ### 次要
 

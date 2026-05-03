@@ -24,6 +24,8 @@ import androidx.viewpager2.widget.ViewPager2;
 
 import com.RobinNotBad.BiliClient.R;
 import com.RobinNotBad.BiliClient.activity.base.InstanceActivity;
+import com.RobinNotBad.BiliClient.compose.SettingKeys;
+import com.RobinNotBad.BiliClient.compose.ui.ComposeSearchFragment;
 import com.RobinNotBad.BiliClient.adapter.SearchHistoryAdapter;
 import com.RobinNotBad.BiliClient.adapter.SearchSuggestionsAdapter;
 import com.RobinNotBad.BiliClient.api.SearchApi;
@@ -126,6 +128,8 @@ public class SearchActivity extends InstanceActivity {
             historyRecyclerview.setVisibility(View.VISIBLE);
             suggestionsRecyclerview.setVisibility(View.GONE);
             FragmentStateAdapter vpfAdapter = new FragmentStateAdapter(this) {
+                final boolean newUi = SharedPreferencesUtil.getBoolean(SettingKeys.NEW_UI_ENABLE, false);
+
                 @Override
                 public int getItemCount() {
                     return 4;
@@ -134,14 +138,17 @@ public class SearchActivity extends InstanceActivity {
                 @NonNull
                 @Override
                 public Fragment createFragment(int position) {
-                    if (position == 0)
-                        return SearchVideoFragment.newInstance();
-                    if (position == 1)
-                        return SearchArticleFragment.newInstance();
-                    if (position == 2)
-                        return SearchUserFragment.newInstance();
-                    if (position == 3)
-                        return SearchLiveFragment.newInstance();
+                    if (newUi) {
+                        if (position == 0) return ComposeSearchFragment.newInstance("VIDEO");
+                        if (position == 1) return ComposeSearchFragment.newInstance("ARTICLE");
+                        if (position == 2) return ComposeSearchFragment.newInstance("USER");
+                        if (position == 3) return ComposeSearchFragment.newInstance("LIVE");
+                    } else {
+                        if (position == 0) return SearchVideoFragment.newInstance();
+                        if (position == 1) return SearchArticleFragment.newInstance();
+                        if (position == 2) return SearchUserFragment.newInstance();
+                        if (position == 3) return SearchLiveFragment.newInstance();
+                    }
                     throw new IllegalArgumentException(
                             "return value of getItemCount() method maybe not associate with argument position");
                 }
@@ -163,7 +170,11 @@ public class SearchActivity extends InstanceActivity {
                     Fragment fragmentCurr = getSupportFragmentManager()
                             .findFragmentByTag("f" + viewPager.getCurrentItem());
                     if (fragmentCurr != null) {
-                        ((SearchFragment) fragmentCurr).refresh(); // 在fragment里已做判断
+                        if (fragmentCurr instanceof SearchFragment) {
+                            ((SearchFragment) fragmentCurr).refresh();
+                        } else if (fragmentCurr instanceof ComposeSearchFragment) {
+                            ((ComposeSearchFragment) fragmentCurr).refresh();
+                        }
                     }
                     super.onPageScrolled(position, positionOffset, positionOffsetPixels);
                 }
@@ -371,13 +382,22 @@ public class SearchActivity extends InstanceActivity {
                 try {
                     for (int i = 0; i < 4; i++) {
                         Fragment fragmentById = getSupportFragmentManager().findFragmentByTag("f" + i);
-                        if (fragmentById != null)
-                            ((SearchFragment) fragmentById).update(str);
+                        if (fragmentById != null) {
+                            if (fragmentById instanceof SearchFragment) {
+                                ((SearchFragment) fragmentById).update(str);
+                            } else if (fragmentById instanceof ComposeSearchFragment) {
+                                ((ComposeSearchFragment) fragmentById).update(str);
+                            }
+                        }
                     }
                     Fragment fragmentCurr = getSupportFragmentManager()
                             .findFragmentByTag("f" + viewPager.getCurrentItem());
                     if (fragmentCurr != null) {
-                        ((SearchFragment) fragmentCurr).refresh();
+                        if (fragmentCurr instanceof SearchFragment) {
+                            ((SearchFragment) fragmentCurr).refresh();
+                        } else if (fragmentCurr instanceof ComposeSearchFragment) {
+                            ((ComposeSearchFragment) fragmentCurr).refresh();
+                        }
                         requestFragmentFocus();
                     }
                 } catch (Exception e) {
@@ -425,12 +445,14 @@ public class SearchActivity extends InstanceActivity {
         Fragment fragmentCurr = getSupportFragmentManager()
                 .findFragmentByTag("f" + viewPager.getCurrentItem());
         if (fragmentCurr != null) {
-            ((SearchFragment) fragmentCurr).refresh();
-            if (fragmentCurr.getView() != null) {
-                View recyclerView = fragmentCurr.getView().findViewById(R.id.recyclerView);
-                recyclerView.setFocusable(true);
-                recyclerView.setFocusableInTouchMode(true);
-                recyclerView.requestFocus();
+            if (fragmentCurr instanceof SearchFragment) {
+                ((SearchFragment) fragmentCurr).refresh();
+                if (fragmentCurr.getView() != null) {
+                    View recyclerView = fragmentCurr.getView().findViewById(R.id.recyclerView);
+                    recyclerView.setFocusable(true);
+                    recyclerView.setFocusableInTouchMode(true);
+                    recyclerView.requestFocus();
+                }
             }
         }
     }
