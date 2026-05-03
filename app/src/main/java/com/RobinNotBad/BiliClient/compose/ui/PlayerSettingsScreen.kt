@@ -292,7 +292,7 @@ fun GroupTitle(title: String) {
 fun Divider() {
     HorizontalDivider(
         modifier = Modifier.padding(vertical = 8.dp),
-        color = .copy(alpha = 0.08f)
+        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
     )
 }
 
@@ -378,7 +378,7 @@ fun ChooseSetting(
                 Text(
                     text = desc,
                     style = MaterialTheme.typography.bodySmall,
-                    color = .copy(alpha = 0.5f)
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
                 )
             }
             Spacer(Modifier.height(4.dp))
@@ -440,7 +440,7 @@ fun IntSetting(
                     Text(
                         text = desc,
                         style = MaterialTheme.typography.bodySmall,
-                        color = .copy(alpha = 0.5f)
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
                     )
                 }
             }
@@ -495,7 +495,7 @@ fun FloatSetting(
                     Text(
                         text = desc,
                         style = MaterialTheme.typography.bodySmall,
-                        color = .copy(alpha = 0.5f)
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
                     )
                 }
             }

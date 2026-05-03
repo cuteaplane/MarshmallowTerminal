@@ -40,7 +40,7 @@ class ComposeSettingsActivity : InstanceActivity() {
 }
 
 enum class SettingsPage {
-    MAIN, PLAYER_SETTINGS, PLAYER_CHOOSE, UI_SETTINGS, MENU_SETTINGS, PREF_SETTINGS,
+    MAIN, PLAYER_SETTINGS, PLAYER_CHOOSE, QUALITY_CHOOSE, UI_SETTINGS, MENU_SETTINGS, PREF_SETTINGS,
     REPLIES_SETTINGS, INFO_SETTINGS, LAB_SETTINGS, ABOUT
 }
 
@@ -66,6 +66,7 @@ fun SettingsNavHost(onExit: () -> Unit = {}) {
             onBack = onExit,
             onNavigateToPlayer = { navigateTo(SettingsPage.PLAYER_SETTINGS) },
             onNavigateToPlayerChoose = { navigateTo(SettingsPage.PLAYER_CHOOSE) },
+            onNavigateToQuality = { navigateTo(SettingsPage.QUALITY_CHOOSE) },
             onNavigateToUi = { navigateTo(SettingsPage.UI_SETTINGS) },
             onNavigateToMenu = { navigateTo(SettingsPage.MENU_SETTINGS) },
             onNavigateToPref = { navigateTo(SettingsPage.PREF_SETTINGS) },
@@ -77,6 +78,7 @@ fun SettingsNavHost(onExit: () -> Unit = {}) {
         SettingsPage.PLAYER_SETTINGS -> PlayerSettingsScreen(onBack = goBack)
         SettingsPage.PLAYER_CHOOSE -> SettingsPageScreen("选择播放器", playerChooseSections(), goBack,
             onRefresh = { pageKey++ })
+        SettingsPage.QUALITY_CHOOSE -> QualityChooserScreen(onBack = goBack)
         SettingsPage.UI_SETTINGS -> SettingsPageScreen("界面设置", uiSettingsSections(), goBack)
         SettingsPage.MENU_SETTINGS -> SettingsPageScreen("菜单设置", menuSettingsSections(), goBack)
         SettingsPage.PREF_SETTINGS -> SettingsPageScreen("偏好设置", prefSettingsSections(), goBack)

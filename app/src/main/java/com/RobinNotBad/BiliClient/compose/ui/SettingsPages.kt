@@ -493,20 +493,5 @@ fun playerChooseSections(): List<SettingsSection> {
             isSelected = playerCurr == "aliangPlayer") {
             SharedPreferencesUtil.putString("player", "aliangPlayer")
         },
-    )), SettingsSection("清晰度", listOf(
-        SettingsItem.Action("", "默认清晰度", "点击选择清晰度", icon = Icons.Filled.HighQuality) {
-        },
-        SettingsItem.Action("play_qn_16", "360P", "流畅", icon = Icons.Filled.Sd,
-            isSelected = SharedPreferencesUtil.getInt("play_qn", 80) == 16) {
-            SharedPreferencesUtil.putInt("play_qn", 16)
-        },
-        SettingsItem.Action("play_qn_64", "720P", "高清", icon = Icons.Filled.Hd,
-            isSelected = SharedPreferencesUtil.getInt("play_qn", 80) == 64) {
-            SharedPreferencesUtil.putInt("play_qn", 64)
-        },
-        SettingsItem.Action("play_qn_80", "1080P", "全高清", icon = Icons.Filled.HighQuality,
-            isSelected = SharedPreferencesUtil.getInt("play_qn", 80) == 80) {
-            SharedPreferencesUtil.putInt("play_qn", 80)
-        },
     )))
 }
