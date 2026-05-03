@@ -16,6 +16,7 @@ import com.RobinNotBad.BiliClient.activity.reply.ReplyFragment;
 import com.RobinNotBad.BiliClient.adapter.viewpager.ViewPagerFragmentAdapter;
 import com.RobinNotBad.BiliClient.compose.SettingKeys;
 
+import com.RobinNotBad.BiliClient.compose.ui.ComposeReplyFragment;
 import com.RobinNotBad.BiliClient.compose.ui.ComposeVideoRcmdFragment;
 import com.RobinNotBad.BiliClient.event.ReplyEvent;
 import com.RobinNotBad.BiliClient.helper.TutorialHelper;
@@ -42,7 +43,7 @@ public class VideoInfoActivity extends BaseActivity {
     private String bvid;
 
     private List<Fragment> fragmentList;
-    public ReplyFragment replyFragment;
+    public Fragment replyFragment;
     public Fragment contentFragment;
     private long seek_reply;
     private ImageView loading;
@@ -77,7 +78,10 @@ public class VideoInfoActivity extends BaseActivity {
         fragmentList = new ArrayList<>(2);
         contentFragment = BangumiInfoFragment.newInstance(aid);
         fragmentList.add(contentFragment);
-        replyFragment = ReplyFragment.newInstance(aid, 1, seek_reply == -1, seek_reply);
+        boolean newUi = SharedPreferencesUtil.getBoolean(SettingKeys.NEW_UI_ENABLE, false);
+        replyFragment = newUi
+                ? ComposeReplyFragment.newInstance(aid, 1, 0, seek_reply, -1)
+                : ReplyFragment.newInstance(aid, 1, seek_reply == -1, seek_reply);
         fragmentList.add(replyFragment);
 
         viewPager.setOffscreenPageLimit(fragmentList.size());
@@ -107,11 +111,16 @@ public class VideoInfoActivity extends BaseActivity {
             fragmentList = new ArrayList<>(3);
             contentFragment = VideoInfoFragment.newInstance(videoInfo.aid, bvid);
             fragmentList.add(contentFragment);
-            replyFragment = ReplyFragment.newInstance(videoInfo.aid, 1, videoInfo.stats.reply, seek_reply, videoInfo.staff.get(0).mid);
-            replyFragment.setManager(videoInfo.staff);
+            boolean newUi = SharedPreferencesUtil.getBoolean(SettingKeys.NEW_UI_ENABLE, false);
+            if (newUi) {
+                replyFragment = ComposeReplyFragment.newInstance(videoInfo.aid, 1, videoInfo.stats.reply, seek_reply, videoInfo.staff.get(0).mid);
+                ((ComposeReplyFragment) replyFragment).setManager(videoInfo.staff);
+            } else {
+                replyFragment = ReplyFragment.newInstance(videoInfo.aid, 1, videoInfo.stats.reply, seek_reply, videoInfo.staff.get(0).mid);
+                ((ReplyFragment) replyFragment).setManager(videoInfo.staff);
+            }
             fragmentList.add(replyFragment);
             if (SharedPreferencesUtil.getBoolean("related_enable", true)) {
-                boolean newUi = SharedPreferencesUtil.getBoolean(SettingKeys.NEW_UI_ENABLE, false);
                 if (newUi) {
                     fragmentList.add(ComposeVideoRcmdFragment.newInstance(videoInfo.aid));
                 } else {
@@ -131,7 +140,15 @@ public class VideoInfoActivity extends BaseActivity {
     }
 
     public void setCurrentAid(long aid) {
-        if (replyFragment != null) runOnUiThread(() -> replyFragment.refresh(aid));
+        if (replyFragment != null) {
+            runOnUiThread(() -> {
+                if (replyFragment instanceof ReplyFragment) {
+                    ((ReplyFragment) replyFragment).refresh(aid);
+                } else if (replyFragment instanceof ComposeReplyFragment) {
+                    ((ComposeReplyFragment) replyFragment).refresh(aid);
+                }
+            });
+        }
     }
 
     public void crossFade(View fragmentView) {
@@ -153,7 +170,9 @@ public class VideoInfoActivity extends BaseActivity {
 
     @Subscribe(threadMode = ThreadMode.ASYNC, sticky = true, priority = 1)
     public void onEvent(ReplyEvent event) {
-        replyFragment.notifyReplyInserted(event);
+        if (replyFragment instanceof ReplyFragment) {
+            ((ReplyFragment) replyFragment).notifyReplyInserted(event);
+        }
     }
 
     @Override
