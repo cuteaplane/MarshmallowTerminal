@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
@@ -33,6 +34,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -410,26 +412,26 @@ private fun ReplyActionBar(
         Button(
             onClick = onWriteReply,
             modifier = Modifier.weight(1f),
-            shape = RoundedCornerShape(8.dp),
+            shape = RoundedCornerShape(12.dp),
             colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.surface
+                containerColor = ComposeColor(0xFF1E1E1E)
             ),
-            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp)
+            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
         ) {
-            Text("写评论", color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f), fontSize = 14.sp)
+            Text("写评论", color = ComposeColor(0xFFEBE0E2).copy(alpha = 0.7f), fontSize = 13.sp)
         }
 
         if (!isDetail) {
             Button(
                 onClick = onSortToggle,
                 modifier = Modifier.weight(1f),
-                shape = RoundedCornerShape(8.dp),
+                shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.surface
+                    containerColor = ComposeColor(0xFF1E1E1E)
                 ),
-                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp)
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
             ) {
-                Text(sorts[sort], color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f), fontSize = 14.sp)
+                Text(sorts[sort], color = ComposeColor(0xFFEBE0E2).copy(alpha = 0.7f), fontSize = 13.sp)
             }
         }
     }
@@ -444,6 +446,16 @@ private fun ReplyActionBar(
     }
 }
 
+// ===== Material 3 暗色设计常量 =====
+private val CardBg = ComposeColor(0xFF1E1E1E)
+private val TextPrimary = ComposeColor(0xFFEBE0E2)
+private val TextSecondary = ComposeColor(0xFFEBE0E2).copy(alpha = 0.5f)
+private val Accent = ComposeColor(0xFF00A0D8)
+private val UpRed = ComposeColor(0xFFCF4B5F)
+private val PinkLike = ComposeColor(0xFFFE679A)
+private val MedalBg = ComposeColor(0x8C9EBAE8)
+private val CardShape = RoundedCornerShape(20.dp)
+
 @Composable
 private fun ReplyCard(
     reply: Reply,
@@ -457,291 +469,157 @@ private fun ReplyCard(
     var liked by remember { mutableStateOf(reply.liked) }
     var likeCount by remember { mutableStateOf(reply.likeCount) }
     var deleted by remember { mutableStateOf(false) }
-    var longClickTime by remember { mutableStateOf(0L) }
+    var deleteClicks by remember { mutableIntStateOf(0) }
 
-    if (deleted) return
-
-    if (reply.sender == null) return
+    if (deleted || reply.sender == null) return
 
     Card(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
-        shape = RoundedCornerShape(0.dp),
-        colors = CardDefaults.cardColors(containerColor = ComposeColor.Transparent),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+        modifier = Modifier.fillMaxWidth().clickable {
+            if (!isDetail) context.startActivity(Intent(context, ReplyInfoActivity::class.java).apply {
+                putExtra("rpid", reply.rpid); putExtra("oid", oid); putExtra("type", replyType)
+                putExtra("up_mid", upMid); putExtra("is_manager", isManager)
+            })
+        },
+        shape = CardShape,
+        colors = CardDefaults.cardColors(containerColor = CardBg)
     ) {
-        Column {
-            // ===== Row: Avatar + Username + PubDate =====
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable {
-                        // 非详情模式下点击进入评论详情
-                        if (!isDetail) {
-                            val intent = Intent(context, ReplyInfoActivity::class.java).apply {
-                                putExtra("rpid", reply.rpid)
-                                putExtra("oid", oid)
-                                putExtra("type", replyType)
-                                putExtra("up_mid", upMid)
-                                putExtra("is_manager", isManager)
+        Column(Modifier.padding(horizontal = 14.dp, vertical = 4.dp)) {
+            Spacer(Modifier.height(4.dp))
+            // ===== Avatar + Username + PubDate =====
+            Row(verticalAlignment = Alignment.Top) {
+                // Avatar
+                Box(Modifier.size(32.dp).clip(CircleShape).clickable {
+                    context.startActivity(Intent(context, UserInfoActivity::class.java).apply {
+                        putExtra("mid", reply.sender.mid)
+                    })
+                }) {
+                    AndroidView(factory = { ctx ->
+                        ImageView(ctx).apply {
+                            scaleType = ImageView.ScaleType.CENTER_CROP
+                            Glide.with(ctx).asDrawable().load(GlideUtil.url(reply.sender.avatar))
+                                .apply(RequestOptions.circleCropTransform())
+                                .placeholder(R.mipmap.akari).diskCacheStrategy(DiskCacheStrategy.NONE).into(this)
+                        }
+                    }, modifier = Modifier.fillMaxSize())
+                }
+                Spacer(Modifier.width(8.dp))
+                Column(Modifier.weight(1f)) {
+                    // Username with Material 3 chips
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (reply.sender.mid == upMid) {
+                            Surface(shape = RoundedCornerShape(4.dp), color = UpRed) {
+                                Text("UP", Modifier.padding(horizontal = 4.dp, vertical = 1.dp),
+                                    fontSize = 10.sp, fontWeight = FontWeight.Bold, color = ComposeColor.White)
                             }
-                            context.startActivity(intent)
+                            Spacer(Modifier.width(4.dp))
+                        }
+                        // VIP color name
+                        val vipColor = try {
+                            if (reply.sender.vip_nickname_color.isNotEmpty()
+                                && !SharedPreferencesUtil.getBoolean(SharedPreferencesUtil.NO_VIP_COLOR, false))
+                                ComposeColor(android.graphics.Color.parseColor(reply.sender.vip_nickname_color))
+                            else TextPrimary
+                        } catch (_: Exception) { TextPrimary }
+                        Text(reply.sender.name, fontSize = 14.sp, fontWeight = FontWeight.Medium,
+                            color = vipColor, maxLines = 1)
+                        // Level chip
+                        Spacer(Modifier.width(4.dp))
+                        Surface(shape = RoundedCornerShape(4.dp), color = Accent.copy(alpha = 0.2f)) {
+                            Text("Lv${reply.sender.level}${if (reply.sender.is_senior_member == 1) "+" else ""}",
+                                Modifier.padding(horizontal = 4.dp, vertical = 1.dp),
+                                fontSize = 10.sp, color = Accent)
+                        }
+                        // Medal chip
+                        if (reply.sender.medal_name.isNotEmpty()) {
+                            Spacer(Modifier.width(4.dp))
+                            Surface(shape = RoundedCornerShape(4.dp), color = MedalBg) {
+                                Text("${reply.sender.medal_name} Lv${reply.sender.medal_level}",
+                                    Modifier.padding(horizontal = 4.dp, vertical = 1.dp),
+                                    fontSize = 10.sp, color = ComposeColor.White)
+                            }
                         }
                     }
-                    .padding(start = 0.dp, top = 8.dp),
-                verticalAlignment = Alignment.Top
-            ) {
-                // Avatar
-                Box(
-                    modifier = Modifier
-                        .size(35.dp)
-                        .clip(RoundedCornerShape(17.dp))
-                        .clickable {
-                            val intent = Intent(context, UserInfoActivity::class.java).apply {
-                                putExtra("mid", reply.sender.mid)
-                            }
-                            context.startActivity(intent)
-                        }
-                ) {
-                    AndroidView(
-                        factory = { ctx ->
-                            ImageView(ctx).apply {
-                                scaleType = ImageView.ScaleType.CENTER_CROP
-                                Glide.with(ctx).asDrawable()
-                                    .load(GlideUtil.url(reply.sender.avatar))
-                                    .apply(RequestOptions.circleCropTransform())
-                                    .placeholder(R.mipmap.akari)
-                                    .diskCacheStrategy(DiskCacheStrategy.NONE)
-                                    .into(this)
-                            }
-                        },
-                        modifier = Modifier.fillMaxSize()
-                    )
-                }
-
-                Spacer(Modifier.width(4.dp))
-
-                // Username + PubDate
-                Column(modifier = Modifier.weight(1f)) {
-                    // Username with badges (using AndroidView for exact SpannableStringBuilder replication)
-                    AndroidView(
-                        factory = { ctx ->
-                            buildUsernameView(ctx, reply.sender, upMid)
-                        },
-                        modifier = Modifier.fillMaxWidth().wrapContentHeight(),
-                        update = { view ->
-                            val sender = reply.sender ?: return@AndroidView
-                            updateUsernameView(view, sender, upMid)
-                        }
-                    )
-
-                    // PubDate
-                    Text(
-                        text = reply.pubTime ?: "",
-                        fontSize = 11.sp,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
-                        maxLines = 1
-                    )
+                    Text(reply.pubTime ?: "", fontSize = 11.sp, color = TextSecondary)
                 }
             }
 
-            // ===== Content (message) =====
-            Text(
-                text = (reply.message ?: "").toString(),
-                fontSize = 13.sp,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(top = 4.dp).fillMaxWidth()
-            )
+            Spacer(Modifier.height(4.dp))
+            // ===== Content =====
+            Text((reply.message ?: "").toString(), fontSize = 13.sp, color = TextPrimary)
 
             // ===== Images =====
             if (reply.pictureList != null && reply.pictureList.isNotEmpty()) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 4.dp)
-                        .clip(RoundedCornerShape(8.dp))
-                        .clickable {
-                            val intent = Intent(context, ImageViewerActivity::class.java).apply {
-                                putExtra("imageList", ArrayList(reply.pictureList))
-                            }
-                            context.startActivity(intent)
+                Spacer(Modifier.height(4.dp))
+                Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable {
+                    context.startActivity(Intent(context, ImageViewerActivity::class.java).apply {
+                        putExtra("imageList", ArrayList(reply.pictureList))
+                    })
+                }) {
+                    AndroidView(factory = { ctx ->
+                        ImageView(ctx).apply {
+                            scaleType = ImageView.ScaleType.CENTER_CROP; adjustViewBounds = true
+                            Glide.with(ctx).asDrawable().load(GlideUtil.url(reply.pictureList[0]))
+                                .placeholder(R.mipmap.placeholder).format(DecodeFormat.PREFER_RGB_565)
+                                .diskCacheStrategy(DiskCacheStrategy.NONE).into(this)
                         }
-                ) {
-                    AndroidView(
-                        factory = { ctx ->
-                            ImageView(ctx).apply {
-                                scaleType = ImageView.ScaleType.CENTER_CROP
-                                adjustViewBounds = true
-                                Glide.with(ctx).asDrawable()
-                                    .load(GlideUtil.url(reply.pictureList[0]))
-                                    .placeholder(R.mipmap.placeholder)
-                                    .format(DecodeFormat.PREFER_RGB_565)
-                                    .diskCacheStrategy(DiskCacheStrategy.NONE)
-                                    .into(this)
-                            }
-                        },
-                        modifier = Modifier.fillMaxWidth().wrapContentHeight()
-                    )
-                    // Image count badge
-                    Surface(
-                        modifier = Modifier.align(Alignment.BottomEnd).padding(2.dp),
-                        shape = RoundedCornerShape(4.dp),
-                        color = ComposeColor(0x64555555)
-                    ) {
-                        Text(
-                            text = "共${reply.pictureList.size}张图片",
-                            fontSize = 12.sp,
-                            color = ComposeColor.White,
-                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                        )
+                    }, modifier = Modifier.fillMaxWidth().wrapContentHeight())
+                    Surface(Modifier.align(Alignment.BottomEnd).padding(2.dp), RoundedCornerShape(4.dp), ComposeColor(0x99000000)) {
+                        Text("${reply.pictureList.size}张", Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                            fontSize = 11.sp, color = ComposeColor.White)
                     }
                 }
             }
 
-            // ===== Bottom row: Like / Dislike / Delete / Reply =====
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
+            Spacer(Modifier.height(4.dp))
+            // ===== Actions: Like / Delete / Reply =====
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 // Like
-                Row(
-                    modifier = Modifier.clickable {
-                        if (SharedPreferencesUtil.getLong(SharedPreferencesUtil.mid, 0) == 0L) {
-                            MsgUtil.showMsg("还没有登录喵~")
-                            return@clickable
-                        }
-                        val action = !liked
-                        CenterThreadPool.run {
-                            try {
-                                if (ReplyApi.likeReply(oid, reply.rpid, action) == 0) {
-                                    liked = action
-                                    likeCount = if (action) likeCount + 1 else likeCount - 1
-                                    val msg = if (action) "点赞成功" else "取消成功"
-                                    (context as? android.app.Activity)?.runOnUiThread {
-                                        MsgUtil.showMsg(msg)
-                                    }
-                                } else {
-                                    (context as? android.app.Activity)?.runOnUiThread {
-                                        MsgUtil.showMsg(if (action) "点赞失败" else "取消失败")
-                                    }
-                                }
-                            } catch (_: Exception) {
-                            }
-                        }
-                    }.padding(end = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        painter = painterResource(
-                            if (liked) R.drawable.icon_reply_like1 else R.drawable.icon_reply_like0
-                        ),
-                        contentDescription = null,
-                        modifier = Modifier.size(16.dp),
-                        tint = if (liked) ComposeColor(0xFFFE679A) else ComposeColor.White.copy(alpha = 0.7f)
-                    )
+                Row(Modifier.clickable {
+                    if (SharedPreferencesUtil.getLong(SharedPreferencesUtil.mid, 0) == 0L) { MsgUtil.showMsg("还没有登录喵~"); return@clickable }
+                    CenterThreadPool.run { try {
+                        val act = !liked
+                        if (ReplyApi.likeReply(oid, reply.rpid, act) == 0) { liked = act; likeCount = if (act) likeCount + 1 else likeCount - 1 }
+                    } catch (_: Exception) {} }
+                }.padding(end = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(painterResource(if (liked) R.drawable.icon_reply_like1 else R.drawable.icon_reply_like0),
+                        null, Modifier.size(18.dp), tint = if (liked) PinkLike else TextSecondary)
                     Spacer(Modifier.width(2.dp))
-                    Text(
-                        text = StringUtil.toWan(likeCount.toLong()),
-                        fontSize = 12.sp,
-                        color = if (liked) ComposeColor(0xFFFE679A) else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
-                    )
+                    Text(StringUtil.toWan(likeCount.toLong()), fontSize = 12.sp, color = if (liked) PinkLike else TextSecondary)
                 }
-
-                // Dislike
-                Icon(
-                    painter = painterResource(R.drawable.icon_dislike),
-                    contentDescription = null,
-                    modifier = Modifier.size(16.dp).padding(end = 6.dp),
-                    tint = ComposeColor.White.copy(alpha = 0.5f)
-                )
-
-                // Delete (only for up主 or self)
+                // Delete
                 if (isManager || reply.sender.mid == SharedPreferencesUtil.getLong("mid", 0)) {
-                    Row(
-                        modifier = Modifier.clickable {
-                            val now = System.currentTimeMillis()
-                            if (now - longClickTime < 6000 && longClickTime > 0) {
-                                CenterThreadPool.run {
-                                    try {
-                                        val result = ReplyApi.deleteReply(oid, reply.rpid, replyType)
-                                        if (result == 0) {
-                                            (context as? android.app.Activity)?.runOnUiThread {
-                                                deleted = true
-                                                MsgUtil.showMsg("删除成功~")
-                                            }
-                                        } else {
-                                            val msg = when (result) {
-                                                -404 -> "没有这条评论！"
-                                                -403 -> "权限不足！"
-                                                else -> "操作失败：$result"
-                                            }
-                                            (context as? android.app.Activity)?.runOnUiThread { MsgUtil.showMsg(msg) }
-                                        }
-                                    } catch (e: Exception) {
-                                        (context as? android.app.Activity)?.runOnUiThread { MsgUtil.err(e) }
-                                    }
-                                }
-                            } else {
-                                longClickTime = now
-                                MsgUtil.showMsg("再次点击删除")
-                            }
-                        }.padding(end = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.icon_delete),
-                            contentDescription = "删除",
-                            modifier = Modifier.size(14.dp),
-                            tint = ComposeColor.White.copy(alpha = 0.75f)
-                        )
-                        Text("删除", fontSize = 12.sp, color = ComposeColor.White.copy(alpha = 0.75f))
+                    Row(Modifier.clickable {
+                        deleteClicks++
+                        if (deleteClicks >= 2) CenterThreadPool.run { try {
+                            if (ReplyApi.deleteReply(oid, reply.rpid, replyType) == 0) { deleted = true; MsgUtil.showMsg("删除成功~") }
+                        } catch (_: Exception) {} }
+                        else MsgUtil.showMsg("再次点击删除")
+                    }.padding(end = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(painterResource(R.drawable.icon_delete), null, Modifier.size(16.dp), tint = TextSecondary)
+                        Text("删除", fontSize = 12.sp, color = TextSecondary)
                     }
                 }
-
                 Spacer(Modifier.weight(1f))
-
-                // Reply button
-                Row(
-                    modifier = Modifier.clickable {
-                        val intent = Intent(context, WriteReplyActivity::class.java).apply {
-                            putExtra("oid", oid)
-                            putExtra("rpid", reply.rpid)
-                            putExtra("parent", reply.rpid)
-                            putExtra("replyType", replyType)
-                            putExtra("parentSender", reply.sender.name ?: "")
-                        }
-                        context.startActivity(intent)
-                    }.padding(start = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.icon_reply_btn),
-                        contentDescription = null,
-                        modifier = Modifier.size(14.dp),
-                        tint = ComposeColor.White.copy(alpha = 0.7f)
-                    )
-                    Text("回复", fontSize = 12.sp, color = ComposeColor.White.copy(alpha = 0.7f))
+                // Reply
+                Row(Modifier.clickable {
+                    context.startActivity(Intent(context, WriteReplyActivity::class.java).apply {
+                        putExtra("oid", oid); putExtra("rpid", reply.rpid); putExtra("parent", reply.rpid)
+                        putExtra("replyType", replyType); putExtra("parentSender", reply.sender.name ?: "")
+                    })
+                }, verticalAlignment = Alignment.CenterVertically) {
+                    Icon(painterResource(R.drawable.icon_reply_btn), null, Modifier.size(16.dp), tint = TextSecondary)
+                    Spacer(Modifier.width(2.dp))
+                    Text("回复", fontSize = 12.sp, color = TextSecondary)
                 }
             }
 
             // ===== UP主觉得很赞 =====
             if (reply.upLiked) {
-                Surface(
-                    modifier = Modifier.padding(top = 4.dp),
-                    shape = RoundedCornerShape(8.dp),
-                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.2f)
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.icon_reply_like0),
-                            contentDescription = null,
-                            modifier = Modifier.size(12.dp),
-                            tint = ComposeColor(0xFFFE679A)
-                        )
+                Surface(Modifier.padding(top = 4.dp), RoundedCornerShape(8.dp), CardBg.copy(alpha = 0.5f)) {
+                    Row(Modifier.padding(horizontal = 12.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(painterResource(R.drawable.icon_reply_like0), null, Modifier.size(12.dp), tint = PinkLike)
                         Spacer(Modifier.width(4.dp))
-                        Text("UP主觉得很赞", fontSize = 11.sp, color = ComposeColor(0xFFFE679A))
+                        Text("UP主觉得很赞", fontSize = 11.sp, color = PinkLike)
                     }
                 }
             }
@@ -749,82 +627,46 @@ private fun ReplyCard(
             // ===== Child replies preview =====
             if (reply.childCount > 0 && !isDetail) {
                 Surface(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 4.dp)
-                        .clickable {
-                            val intent = Intent(context, ReplyInfoActivity::class.java).apply {
-                                putExtra("rpid", reply.rpid)
-                                putExtra("oid", oid)
-                                putExtra("type", replyType)
-                                putExtra("up_mid", upMid)
-                                putExtra("is_manager", isManager)
-                            }
-                            context.startActivity(intent)
-                        },
-                    shape = RoundedCornerShape(8.dp),
-                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.15f)
+                    Modifier.fillMaxWidth().padding(top = 4.dp).clickable {
+                        context.startActivity(Intent(context, ReplyInfoActivity::class.java).apply {
+                            putExtra("rpid", reply.rpid); putExtra("oid", oid); putExtra("type", replyType)
+                            putExtra("up_mid", upMid); putExtra("is_manager", isManager)
+                        })
+                    },
+                    RoundedCornerShape(8.dp), CardBg.copy(alpha = 0.5f)
                 ) {
-                    Column(modifier = Modifier.padding(8.dp)) {
-                        // Child replies
-                        if (reply.childMsgList != null) {
-                            reply.childMsgList.forEachIndexed { index, child ->
-                                if (index < 3) {
-                                    AndroidView(
-                                        factory = { ctx ->
-                                            TextView(ctx).apply {
-                                                maxLines = 2
-                                                setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 12f)
-                                                setTextColor(Color.WHITE)
-                                                ellipsize = android.text.TextUtils.TruncateAt.END
-                                                setPadding(0, 2, 0, 2)
-                                            }
-                                        },
-                                        modifier = Modifier.fillMaxWidth(),
-                                        update = { view ->
-                                            val sb = SpannableStringBuilder()
-                                            if (child.sender.mid == upMid) {
-                                                sb.append(" UP ")
-                                                sb.append(child.sender.name)
-                                                sb.setSpan(
-                                                    RadiusBackgroundSpan(2,
-                                                        context.resources.getDimension(R.dimen.round_small).toInt(),
-                                                        Color.WHITE, Color.rgb(207, 75, 95)),
-                                                    0, 4, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-                                                )
-                                                sb.setSpan(RelativeSizeSpan(0.8f), 0, 4, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                                            } else {
-                                                sb.append(child.sender.name)
-                                            }
-                                            sb.append("：").append(child.message)
-                                            view.text = sb
-                                        }
-                                    )
+                    Column(Modifier.padding(8.dp)) {
+                        reply.childMsgList?.take(3)?.forEach { child ->
+                            Row {
+                                if (child.sender.mid == upMid) {
+                                    Surface(shape = RoundedCornerShape(4.dp), color = UpRed, modifier = Modifier.wrapContentHeight()) {
+                                        Text("UP", Modifier.padding(horizontal = 3.dp, vertical = 1.dp),
+                                            fontSize = 10.sp, fontWeight = FontWeight.Bold, color = ComposeColor.White)
+                                    }
+                                    Spacer(Modifier.width(4.dp))
                                 }
+                                Text(
+                                    buildAnnotatedString {
+                                        append(child.sender.name)
+                                        append("：")
+                                        append((child.message ?: "").toString())
+                                    },
+                                    fontSize = 12.sp, color = TextPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis
+                                )
                             }
                         }
-                        // Count link
                         Text(
-                            text = if (reply.upReplied) "UP主在内 共${reply.childCount}条回复"
-                            else "共${reply.childCount}条回复",
-                            fontSize = 13.sp,
-                            color = ComposeColor(0xFFFE679A),
-                            modifier = Modifier.padding(top = 4.dp)
+                            if (reply.upReplied) "UP主在内 共${reply.childCount}条回复" else "共${reply.childCount}条回复",
+                            fontSize = 13.sp, color = PinkLike, modifier = Modifier.padding(top = 4.dp)
                         )
                     }
                 }
             }
-
-            // ===== Divider =====
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 9.dp, vertical = 4.dp)
-                    .height(1.dp)
-                    .background(ComposeColor(0x318C8C8C))
-            )
+            Spacer(Modifier.height(4.dp))
         }
     }
+    // Divider
+    Box(Modifier.fillMaxWidth().padding(horizontal = 4.dp).height(1.dp).background(TextSecondary.copy(alpha = 0.2f)))
 }
 
 /**
