@@ -1,8 +1,8 @@
 # BiliClient Compose 迁移进度报告
 
-> 最后更新：2026-05-03
-> 目标：将 Activity/Fragment/XML 传统 UI 逐步替换为 Jetpack Compose Material3
+> 最后更新：2026-05-04
 > 所有新页面通过 `new_ui_enable`（`SettingKeys.NEW_UI_ENABLE`）开关控制
+> 暗色设计系统：卡片 #1E1E1E / 文字 #EBE0E2 / 强调 #00A0D8 / 圆角 20dp
 
 ---
 
@@ -44,13 +44,18 @@
 - [x] 关于页面 Compose 化（版本信息+团队+日志+彩蛋）
 - [x] `SettingsMainScreen` 导航卡片
 
-### 评论区 Compose 化 **[本回合新增]**
-- [x] `ComposeReplyFragment.kt` — 完整复现：UP 标识/等级徽章/粉丝铭牌/大会员颜色/点赞/删除/子回复预览/图片
-- [x] VideoInfoActivity / DynamicInfoActivity / OpusInfoActivity 全面适配 new_ui_enable
+### 评论区 Compose 化 **[Material 3 改造完成]**
+- [x] `ComposeReplyFragment.kt` — Chip 徽章（UP/等级/粉丝铭牌）+ 大会员色名 + 点赞/删除/子回复预览/图片
+- [x] `ComposeReplyDetailFragment.kt` — 评论详情页（根评论+子回复+翻页）
+- [x] `ComposeWriteReplyFragment.kt` — 写评论/回复页（表情+发送）
+- [x] VideoInfoActivity / DynamicInfoActivity / OpusInfoActivity / ReplyInfoActivity / WriteReplyActivity 全面适配 new_ui_enable
 
-### 搜索页 Compose 化 **[本回合新增]**
+### 搜索页 Compose 化
 - [x] `ComposeSearchFragment.kt` — 统一处理 4 种类型：视频/图文/用户/直播
-- [x] SearchActivity ViewPager2 适配 new_ui_enable
+
+### 图片查看 Compose 化 **[新增]**
+- [x] `ComposeImageViewerFragment.kt` — PhotoView 缩放 + 下载 + 导航点
+- [x] ImageViewerActivity 适配 new_ui_enable
 
 ### 用户空间 Compose 化 **[本回合新增]**
 - [x] `ComposeUserListFragment.kt` — 统一处理 3 种类型：视频/动态/专栏
