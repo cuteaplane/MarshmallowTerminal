@@ -11,6 +11,9 @@ import androidx.viewpager.widget.ViewPager;
 
 import com.RobinNotBad.BiliClient.R;
 import com.RobinNotBad.BiliClient.activity.base.BaseActivity;
+import com.RobinNotBad.BiliClient.compose.ui.ComposeImageViewerFragment;
+import com.RobinNotBad.BiliClient.compose.SettingKeys;
+import com.RobinNotBad.BiliClient.util.SharedPreferencesUtil;
 import com.RobinNotBad.BiliClient.adapter.viewpager.ViewPagerViewAdapter;
 import com.RobinNotBad.BiliClient.ui.widget.PhotoViewpager;
 import com.RobinNotBad.BiliClient.util.FileUtil;
@@ -34,10 +37,18 @@ public class ImageViewerActivity extends BaseActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setTheme(R.style.Theme_BiliClient);
-        setContentView(R.layout.activity_image_viewer);
         Intent intent = getIntent();
         ArrayList<String> imageList = intent.getStringArrayListExtra("imageList");
+
+        if (SharedPreferencesUtil.getBoolean(SettingKeys.NEW_UI_ENABLE, false)) {
+            getSupportFragmentManager().beginTransaction()
+                .replace(android.R.id.content, ComposeImageViewerFragment.newInstance(imageList))
+                .commit();
+            return;
+        }
+
+        setTheme(R.style.Theme_BiliClient);
+        setContentView(R.layout.activity_image_viewer);
 
         PhotoViewpager viewPager = findViewById(R.id.viewPager);
         TextView textView = findViewById(R.id.text_page);

@@ -112,13 +112,10 @@ public class VideoInfoActivity extends BaseActivity {
             contentFragment = VideoInfoFragment.newInstance(videoInfo.aid, bvid);
             fragmentList.add(contentFragment);
             boolean newUi = SharedPreferencesUtil.getBoolean(SettingKeys.NEW_UI_ENABLE, false);
-            Logu.e("VideoInfoActivity", "newUi=" + newUi + " aid=" + videoInfo.aid);
             if (newUi) {
-                Logu.e("VideoInfoActivity", "Creating ComposeReplyFragment");
                 replyFragment = ComposeReplyFragment.newInstance(videoInfo.aid, 1, videoInfo.stats.reply, seek_reply, videoInfo.staff.get(0).mid);
                 ((ComposeReplyFragment) replyFragment).setManager(videoInfo.staff);
             } else {
-                Logu.e("VideoInfoActivity", "Creating old ReplyFragment");
                 replyFragment = ReplyFragment.newInstance(videoInfo.aid, 1, videoInfo.stats.reply, seek_reply, videoInfo.staff.get(0).mid);
                 ((ReplyFragment) replyFragment).setManager(videoInfo.staff);
             }

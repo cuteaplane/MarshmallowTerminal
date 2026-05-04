@@ -12,6 +12,8 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import com.RobinNotBad.BiliClient.R;
 import com.RobinNotBad.BiliClient.activity.EmoteActivity;
 import com.RobinNotBad.BiliClient.activity.base.BaseActivity;
+import com.RobinNotBad.BiliClient.compose.ui.ComposeWriteReplyFragment;
+import com.RobinNotBad.BiliClient.compose.SettingKeys;
 import com.RobinNotBad.BiliClient.api.EmoteApi;
 import com.RobinNotBad.BiliClient.api.ReplyApi;
 import com.RobinNotBad.BiliClient.event.ReplyEvent;
@@ -55,11 +57,11 @@ public class WriteReplyActivity extends BaseActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_write_reply);
 
         if (SharedPreferencesUtil.getLong(SharedPreferencesUtil.mid, 0) == 0) {
             MsgUtil.showMsg("还没有登录喵~");
             finish();
+            return;
         }
 
         Intent intent = getIntent();
@@ -69,6 +71,16 @@ public class WriteReplyActivity extends BaseActivity {
         int replyType = intent.getIntExtra("replyType", ReplyApi.REPLY_TYPE_VIDEO);
         String parentSender = intent.getStringExtra("parentSender");
         int pos = intent.getIntExtra("pos", -1);
+
+        if (SharedPreferencesUtil.getBoolean(SettingKeys.NEW_UI_ENABLE, false)) {
+            getSupportFragmentManager().beginTransaction()
+                .replace(android.R.id.content, ComposeWriteReplyFragment.newInstance(
+                    oid, rpid, parent, replyType, parentSender != null ? parentSender : "", pos))
+                .commit();
+            return;
+        }
+
+        setContentView(R.layout.activity_write_reply);
 
         editText = findViewById(R.id.editText);
         MaterialCardView send = findViewById(R.id.send);

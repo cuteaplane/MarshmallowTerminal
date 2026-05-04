@@ -17,6 +17,8 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import com.RobinNotBad.BiliClient.R;
 import com.RobinNotBad.BiliClient.activity.base.BaseActivity;
+import com.RobinNotBad.BiliClient.compose.ui.ComposeReplyDetailFragment;
+import com.RobinNotBad.BiliClient.compose.SettingKeys;
 import com.RobinNotBad.BiliClient.adapter.ReplyAdapter;
 import com.RobinNotBad.BiliClient.api.ReplyApi;
 import com.RobinNotBad.BiliClient.event.ReplyEvent;
@@ -57,11 +59,22 @@ public class ReplyInfoActivity extends BaseActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_simple_refresh);
 
         Intent intent = getIntent();
         rpid = intent.getLongExtra("rpid", 0);
         oid = intent.getLongExtra("oid", 0);
+        up_mid = intent.getLongExtra("up_mid", -1);
+        isManager = intent.getBooleanExtra("is_manager", false);
+
+        if (SharedPreferencesUtil.getBoolean(SettingKeys.NEW_UI_ENABLE, false)) {
+            ComposeReplyDetailFragment f = ComposeReplyDetailFragment.newInstance(
+                oid, rpid, intent.getIntExtra("type", 1), up_mid, isManager);
+            getSupportFragmentManager().beginTransaction()
+                .replace(android.R.id.content, f).commit();
+            return;
+        }
+
+        setContentView(R.layout.activity_simple_refresh);
         try {
             type = ContentType.getContentType(intent.getIntExtra("type", 1));
         } catch (ContentType.TerminalIllegalTypeCodeException e) {

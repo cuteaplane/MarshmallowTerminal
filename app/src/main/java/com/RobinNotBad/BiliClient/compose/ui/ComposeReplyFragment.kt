@@ -93,7 +93,6 @@ class ComposeReplyFragment : Fragment() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        android.util.Log.e("ComposeReplyFragment", "ComposeReplyFragment CREATED! aid=$aid")
         arguments?.let {
             aid = it.getLong("aid", 0)
             mid = it.getLong("mid", -1)
