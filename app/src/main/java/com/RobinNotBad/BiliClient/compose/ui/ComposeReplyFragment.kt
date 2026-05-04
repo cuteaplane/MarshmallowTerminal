@@ -345,7 +345,7 @@ private fun ComposeReplyScreen(
                 LazyColumn(
                     state = listState,
                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
-                    verticalArrangement = Arrangement.spacedBy(0.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
                     modifier = Modifier.fillMaxSize()
                 ) {
                     // Action bar (写评论 + 排序 + 评论数)
@@ -483,8 +483,7 @@ private fun ReplyCard(
         shape = CardShape,
         colors = CardDefaults.cardColors(containerColor = CardBg)
     ) {
-        Column(Modifier.padding(horizontal = 14.dp, vertical = 4.dp)) {
-            Spacer(Modifier.height(4.dp))
+        Column(Modifier.padding(horizontal = 14.dp, vertical = 6.dp)) {
             // ===== Avatar + Username + PubDate =====
             Row(verticalAlignment = Alignment.Top) {
                 // Avatar
@@ -507,11 +506,11 @@ private fun ReplyCard(
                     // Username with Material 3 chips
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (reply.sender.mid == upMid) {
-                            Surface(shape = RoundedCornerShape(4.dp), color = UpRed) {
-                                Text("UP", Modifier.padding(horizontal = 4.dp, vertical = 1.dp),
-                                    fontSize = 10.sp, fontWeight = FontWeight.Bold, color = ComposeColor.White)
+                            Surface(shape = RoundedCornerShape(3.dp), color = UpRed) {
+                                Text("UP", Modifier.padding(horizontal = 3.dp, vertical = 0.dp),
+                                    fontSize = 9.sp, fontWeight = FontWeight.Bold, color = ComposeColor.White)
                             }
-                            Spacer(Modifier.width(4.dp))
+                            Spacer(Modifier.width(3.dp))
                         }
                         // VIP color name
                         val vipColor = try {
@@ -523,19 +522,19 @@ private fun ReplyCard(
                         Text(reply.sender.name, fontSize = 14.sp, fontWeight = FontWeight.Medium,
                             color = vipColor, maxLines = 1)
                         // Level chip
-                        Spacer(Modifier.width(4.dp))
-                        Surface(shape = RoundedCornerShape(4.dp), color = Accent.copy(alpha = 0.2f)) {
+                        Spacer(Modifier.width(3.dp))
+                        Surface(shape = RoundedCornerShape(3.dp), color = Accent.copy(alpha = 0.2f)) {
                             Text("Lv${reply.sender.level}${if (reply.sender.is_senior_member == 1) "+" else ""}",
-                                Modifier.padding(horizontal = 4.dp, vertical = 1.dp),
-                                fontSize = 10.sp, color = Accent)
+                                Modifier.padding(horizontal = 3.dp, vertical = 0.dp),
+                                fontSize = 9.sp, color = Accent)
                         }
                         // Medal chip
                         if (reply.sender.medal_name.isNotEmpty()) {
-                            Spacer(Modifier.width(4.dp))
-                            Surface(shape = RoundedCornerShape(4.dp), color = MedalBg) {
+                            Spacer(Modifier.width(3.dp))
+                            Surface(shape = RoundedCornerShape(3.dp), color = MedalBg) {
                                 Text("${reply.sender.medal_name} Lv${reply.sender.medal_level}",
-                                    Modifier.padding(horizontal = 4.dp, vertical = 1.dp),
-                                    fontSize = 10.sp, color = ComposeColor.White)
+                                    Modifier.padding(horizontal = 3.dp, vertical = 0.dp),
+                                    fontSize = 9.sp, color = ComposeColor.White)
                             }
                         }
                     }
@@ -543,13 +542,13 @@ private fun ReplyCard(
                 }
             }
 
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(2.dp))
             // ===== Content =====
             Text((reply.message ?: "").toString(), fontSize = 13.sp, color = TextPrimary)
 
             // ===== Images =====
             if (reply.pictureList != null && reply.pictureList.isNotEmpty()) {
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(2.dp))
                 Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable {
                     context.startActivity(Intent(context, ImageViewerActivity::class.java).apply {
                         putExtra("imageList", ArrayList(reply.pictureList))
@@ -570,7 +569,7 @@ private fun ReplyCard(
                 }
             }
 
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(2.dp))
             // ===== Actions: Like / Delete / Reply =====
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 // Like
@@ -639,11 +638,11 @@ private fun ReplyCard(
                         reply.childMsgList?.take(3)?.forEach { child ->
                             Row {
                                 if (child.sender.mid == upMid) {
-                                    Surface(shape = RoundedCornerShape(4.dp), color = UpRed, modifier = Modifier.wrapContentHeight()) {
-                                        Text("UP", Modifier.padding(horizontal = 3.dp, vertical = 1.dp),
-                                            fontSize = 10.sp, fontWeight = FontWeight.Bold, color = ComposeColor.White)
+                                    Surface(shape = RoundedCornerShape(3.dp), color = UpRed, modifier = Modifier.wrapContentHeight()) {
+                                        Text("UP", Modifier.padding(horizontal = 3.dp, vertical = 0.dp),
+                                            fontSize = 9.sp, fontWeight = FontWeight.Bold, color = ComposeColor.White)
                                     }
-                                    Spacer(Modifier.width(4.dp))
+                                    Spacer(Modifier.width(3.dp))
                                 }
                                 Text(
                                     buildAnnotatedString {
@@ -665,8 +664,6 @@ private fun ReplyCard(
             Spacer(Modifier.height(4.dp))
         }
     }
-    // Divider
-    Box(Modifier.fillMaxWidth().padding(horizontal = 4.dp).height(1.dp).background(TextSecondary.copy(alpha = 0.2f)))
 }
 
 /**

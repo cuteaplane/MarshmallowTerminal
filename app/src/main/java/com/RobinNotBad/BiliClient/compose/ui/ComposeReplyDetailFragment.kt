@@ -7,6 +7,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.widget.ImageView
+import android.widget.TextClock
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -21,7 +22,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color as ComposeColor
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -197,33 +198,35 @@ private fun ComposeReplyDetailScreen(
     onLoadMore: () -> Unit
 ) {
     val context = LocalContext.current
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("评论详情", fontWeight = FontWeight.Bold) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "返回")
-                    }
-                },
-                actions = {
-                    TextButton(onClick = onSortToggle) {
-                        Text(if (sort == 0) "时间" else "点赞")
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface
-                )
-            )
+    Column(modifier = Modifier.fillMaxSize()) {
+        // 统一顶栏：纯黑 #000000 + 白字 + TextClock
+        Row(
+            modifier = Modifier.fillMaxWidth().background(Color(0xFF000000))
+                .padding(start = 4.dp, end = 8.dp, top = 3.dp, bottom = 3.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            IconButton(onClick = onBack, modifier = Modifier.size(32.dp)) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, "返回", tint = Color(0xFFEBE0E2))
+            }
+            Text("评论详情", color = Color(0xFFEBE0E2), fontSize = 14.sp,
+                fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            TextButton(onClick = onSortToggle) {
+                Text(if (sort == 0) "时间" else "点赞", color = Color(0xFFEBE0E2), fontSize = 13.sp)
+            }
+            AndroidView(factory = { ctx ->
+                TextClock(ctx).apply {
+                    format24Hour = "HH:mm"; textSize = 12f
+                    setTextColor(0xFFEBE0E2.toInt()); paint.isFakeBoldText = true
+                }
+            }, modifier = Modifier.wrapContentWidth())
         }
-    ) { padding ->
         if (isLoading && rootReply == null) {
-            Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator()
             }
         } else {
             LazyColumn(
-                modifier = Modifier.fillMaxSize().padding(padding),
+                modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
@@ -319,9 +322,9 @@ private fun M3ReplyCard(
                 Column(Modifier.weight(1f)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (reply.sender.mid == upMid) {
-                            Surface(shape = RoundedCornerShape(4.dp), color = ComposeColor(0xFFCF4B5F)) {
+                            Surface(shape = RoundedCornerShape(4.dp), color = Color(0xFFCF4B5F)) {
                                 Text("UP", Modifier.padding(horizontal = 4.dp, vertical = 1.dp),
-                                    fontSize = 10.sp, fontWeight = FontWeight.Bold, color = ComposeColor.White)
+                                    fontSize = 10.sp, fontWeight = FontWeight.Bold, color = Color.White)
                             }
                             Spacer(Modifier.width(4.dp))
                         }
@@ -378,10 +381,10 @@ private fun M3ReplyCard(
                         }, modifier = Modifier.fillMaxWidth().heightIn(max = 200.dp))
                         Surface(
                             Modifier.align(Alignment.BottomEnd).padding(4.dp),
-                            shape = RoundedCornerShape(4.dp), color = ComposeColor(0x99000000)
+                            shape = RoundedCornerShape(4.dp), color = Color(0x99000000)
                         ) {
                             Text("${reply.pictureList.size}张", Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                fontSize = 11.sp, color = ComposeColor.White)
+                                fontSize = 11.sp, color = Color.White)
                         }
                     }
                 }
@@ -407,11 +410,11 @@ private fun M3ReplyCard(
                 }.padding(end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(painterResource(if (liked) R.drawable.icon_reply_like1 else R.drawable.icon_reply_like0),
                         null, Modifier.size(18.dp),
-                        tint = if (liked) ComposeColor(0xFFFE679A) else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f))
+                        tint = if (liked) Color(0xFFFE679A) else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f))
                     Spacer(Modifier.width(4.dp))
                     Text(StringUtil.toWan(likeCount.toLong()),
                         style = MaterialTheme.typography.labelMedium,
-                        color = if (liked) ComposeColor(0xFFFE679A) else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f))
+                        color = if (liked) Color(0xFFFE679A) else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f))
                 }
 
                 // Delete
