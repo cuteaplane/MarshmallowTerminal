@@ -48,6 +48,10 @@ class ComposeDynamicFragment : Fragment() {
     ): View {
         val uiSettings = readPlayerUiSettings()
         return ComposeView(requireContext()).apply {
+            layoutParams = ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+            )
             setContent {
                 BiliClientTheme(uiSettings = uiSettings) {
                     ComposeDynamicScreen(

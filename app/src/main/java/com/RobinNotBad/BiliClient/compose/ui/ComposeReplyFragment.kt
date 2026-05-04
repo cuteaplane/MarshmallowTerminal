@@ -93,6 +93,7 @@ class ComposeReplyFragment : Fragment() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        android.util.Log.e("ComposeReplyFragment", "ComposeReplyFragment CREATED! aid=$aid")
         arguments?.let {
             aid = it.getLong("aid", 0)
             mid = it.getLong("mid", -1)
@@ -111,6 +112,10 @@ class ComposeReplyFragment : Fragment() {
     ): View {
         val uiSettings = readPlayerUiSettings()
         return ComposeView(requireContext()).apply {
+            layoutParams = ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+            )
             setContent {
                 BiliClientTheme(uiSettings = uiSettings) {
                     ComposeReplyScreen(
