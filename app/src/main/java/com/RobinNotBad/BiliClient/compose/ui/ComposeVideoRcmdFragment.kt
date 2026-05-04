@@ -17,6 +17,7 @@ import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.ComposeView
@@ -119,7 +120,7 @@ private fun RelatedCard(card: VideoCard) {
             },
         shape = RoundedCornerShape(12.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+        colors = CardDefaults.cardColors(containerColor = Color(0xFF1E1E1E))
     ) {
         Row {
             Box(
@@ -127,7 +128,7 @@ private fun RelatedCard(card: VideoCard) {
                     .width(120.dp)
                     .height(72.dp)
                     .clip(RoundedCornerShape(topStart = 12.dp, bottomStart = 12.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                    .background(Color(0xFF1E1E1E))
             ) {
                 AndroidView(
                     factory = { ctx ->
@@ -157,16 +158,16 @@ private fun RelatedCard(card: VideoCard) {
                 Spacer(Modifier.height(6.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Filled.AccountCircle, null, Modifier.size(14.dp),
-                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f))
+                        tint = Color(0xFFEBE0E2).copy(alpha = 0.5f))
                     Spacer(Modifier.width(4.dp))
                     Text(card.upName,
                         style = MaterialTheme.typography.bodySmall,
                         maxLines = 1,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                        color = Color(0xFFEBE0E2).copy(alpha = 0.6f),
                         modifier = Modifier.weight(1f))
                     Text(card.view,
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f))
+                        color = Color(0xFFEBE0E2).copy(alpha = 0.5f))
                 }
             }
         }

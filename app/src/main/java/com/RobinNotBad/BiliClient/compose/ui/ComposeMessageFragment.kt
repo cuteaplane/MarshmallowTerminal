@@ -13,6 +13,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
@@ -199,10 +200,10 @@ private fun ComposeMessageScreen(
                             context.startActivity(Intent(context, MessageSettingsActivity::class.java))
                         },
                         shape = RoundedCornerShape(12.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                        colors = CardDefaults.cardColors(containerColor = Color(0xFF1E1E1E))
                     ) {
                         Text("消息设置", modifier = Modifier.padding(12.dp), fontSize = 14.sp,
-                            color = MaterialTheme.colorScheme.onSurface)
+                            color = Color(0xFFEBE0E2))
                     }
                 }
 
@@ -220,10 +221,10 @@ private fun NoticeCard(title: String, modifier: Modifier = Modifier, onClick: ()
     Card(
         modifier = modifier.clickable(onClick = onClick),
         shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+        colors = CardDefaults.cardColors(containerColor = Color(0xFF1E1E1E))
     ) {
         Text(title, modifier = Modifier.padding(12.dp), fontSize = 13.sp,
-            color = MaterialTheme.colorScheme.onSurface)
+            color = Color(0xFFEBE0E2))
     }
 }
 
@@ -238,20 +239,20 @@ private fun SessionCard(session: PrivateMsgSession, user: UserInfo?) {
             context.startActivity(intent)
         },
         shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+        colors = CardDefaults.cardColors(containerColor = Color(0xFF1E1E1E))
     ) {
         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(user?.name ?: "用户${session.talkerUid}",
                     fontSize = 14.sp, fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.onSurface)
+                    color = Color(0xFFEBE0E2))
                 val lastMsg = session.content?.optString("content", "") ?: ""
                 Text(lastMsg, fontSize = 12.sp, maxLines = 1,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f))
+                    color = Color(0xFFEBE0E2).copy(alpha = 0.5f))
             }
             if (session.unread > 0) {
                 Surface(shape = RoundedCornerShape(10.dp),
-                    color = MaterialTheme.colorScheme.primary) {
+                    color = Color(0xFF00A0D8)) {
                     Text("${session.unread}", modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
                         fontSize = 11.sp, color = MaterialTheme.colorScheme.onPrimary)
                 }

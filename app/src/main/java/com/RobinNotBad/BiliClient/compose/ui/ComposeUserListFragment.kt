@@ -20,7 +20,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color as ComposeColor
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -225,7 +225,7 @@ private fun ComposeUserListScreen(
             hasError && getListCount(listType, videoCards, dynamicList, articleCards) == 0 -> {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("加载失败~", color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f), fontSize = 16.sp)
+                        Text("加载失败~", color = Color(0xFFEBE0E2).copy(alpha = 0.5f), fontSize = 16.sp)
                         Spacer(Modifier.height(8.dp))
                         Text("点击重试", color = MaterialTheme.colorScheme.primary, fontSize = 14.sp,
                             modifier = Modifier.clickable(onClick = onRefresh).padding(12.dp))
@@ -234,7 +234,7 @@ private fun ComposeUserListScreen(
             }
             isEmpty -> {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text("暂无内容", color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f), fontSize = 14.sp)
+                    Text("暂无内容", color = Color(0xFFEBE0E2).copy(alpha = 0.5f), fontSize = 14.sp)
                 }
             }
             else -> {
@@ -297,12 +297,12 @@ private fun VideoSearchCard(card: VideoCard) {
         },
         shape = RoundedCornerShape(12.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+        colors = CardDefaults.cardColors(containerColor = Color(0xFF1E1E1E))
     ) {
         Column {
             Box(Modifier.fillMaxWidth().height(180.dp)
                 .clip(RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp))
-                .background(MaterialTheme.colorScheme.surfaceVariant)) {
+                .background(Color(0xFF1E1E1E))) {
                 AndroidView(factory = { ctx ->
                     ImageView(ctx).apply {
                         scaleType = ImageView.ScaleType.CENTER_CROP
@@ -315,17 +315,17 @@ private fun VideoSearchCard(card: VideoCard) {
             Column(Modifier.padding(10.dp)) {
                 Text(card.title, style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis,
-                    color = MaterialTheme.colorScheme.onSurface)
+                    color = Color(0xFFEBE0E2))
                 Spacer(Modifier.height(6.dp))
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Filled.AccountCircle, null, Modifier.size(14.dp),
-                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f))
+                        tint = Color(0xFFEBE0E2).copy(alpha = 0.5f))
                     Spacer(Modifier.width(4.dp))
                     Text(card.upName, style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                        color = Color(0xFFEBE0E2).copy(alpha = 0.6f),
                         modifier = Modifier.weight(1f))
                     Text(card.view, style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f))
+                        color = Color(0xFFEBE0E2).copy(alpha = 0.5f))
                 }
             }
         }
@@ -342,12 +342,12 @@ private fun ArticleSearchCard(card: ArticleCard) {
         },
         shape = RoundedCornerShape(12.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+        colors = CardDefaults.cardColors(containerColor = Color(0xFF1E1E1E))
     ) {
         Row {
             Box(Modifier.width(120.dp).height(72.dp)
                 .clip(RoundedCornerShape(topStart = 12.dp, bottomStart = 12.dp))
-                .background(MaterialTheme.colorScheme.surfaceVariant)) {
+                .background(Color(0xFF1E1E1E))) {
                 AndroidView(factory = { ctx ->
                     ImageView(ctx).apply {
                         scaleType = ImageView.ScaleType.CENTER_CROP
@@ -360,17 +360,17 @@ private fun ArticleSearchCard(card: ArticleCard) {
             Column(Modifier.weight(1f).padding(10.dp)) {
                 Text(card.title, style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis,
-                    color = MaterialTheme.colorScheme.onSurface)
+                    color = Color(0xFFEBE0E2))
                 Spacer(Modifier.height(6.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Filled.AccountCircle, null, Modifier.size(14.dp),
-                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f))
+                        tint = Color(0xFFEBE0E2).copy(alpha = 0.5f))
                     Spacer(Modifier.width(4.dp))
                     Text(card.upName, style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                        color = Color(0xFFEBE0E2).copy(alpha = 0.6f),
                         modifier = Modifier.weight(1f))
                     Text(card.view, style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f))
+                        color = Color(0xFFEBE0E2).copy(alpha = 0.5f))
                 }
             }
         }
@@ -392,15 +392,15 @@ private fun DynamicCard(dyn: Dynamic) {
         },
         shape = RoundedCornerShape(12.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+        colors = CardDefaults.cardColors(containerColor = Color(0xFF1E1E1E))
     ) {
         Column(Modifier.padding(12.dp)) {
             Text(preview, fontSize = 14.sp, maxLines = 4, overflow = TextOverflow.Ellipsis,
-                color = MaterialTheme.colorScheme.onSurface)
+                color = Color(0xFFEBE0E2))
             Spacer(Modifier.height(8.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(24.dp).clip(RoundedCornerShape(12.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant)) {
+                    .background(Color(0xFF1E1E1E))) {
                     AndroidView(factory = { ctx ->
                         ImageView(ctx).apply {
                             scaleType = ImageView.ScaleType.CENTER_CROP
@@ -413,10 +413,10 @@ private fun DynamicCard(dyn: Dynamic) {
                 }
                 Spacer(Modifier.width(8.dp))
                 Text(dyn.userInfo?.name ?: "", fontSize = 12.sp,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
+                    color = Color(0xFFEBE0E2).copy(alpha = 0.6f))
                 Spacer(Modifier.weight(1f))
                 Text(dyn.pubTime ?: "", fontSize = 11.sp,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f))
+                    color = Color(0xFFEBE0E2).copy(alpha = 0.4f))
             }
         }
     }

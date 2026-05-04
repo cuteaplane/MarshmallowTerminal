@@ -14,6 +14,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
@@ -156,7 +157,7 @@ private fun ComposeDynamicScreen(
             hasError && dynamicList.isEmpty() -> {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("加载失败~", color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f), fontSize = 16.sp)
+                        Text("加载失败~", color = Color(0xFFEBE0E2).copy(alpha = 0.5f), fontSize = 16.sp)
                         Spacer(Modifier.height(8.dp))
                         Text("点击重试", color = MaterialTheme.colorScheme.primary, fontSize = 14.sp,
                             modifier = Modifier.clickable { onRetry() }.padding(12.dp))
@@ -184,7 +185,7 @@ private fun ComposeDynamicScreen(
                         item(key = "bottom") {
                             Text("没有更多了", Modifier.fillMaxWidth().padding(16.dp),
                                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f), fontSize = 13.sp)
+                                color = Color(0xFFEBE0E2).copy(alpha = 0.4f), fontSize = 13.sp)
                         }
                     }
                 }
@@ -210,18 +211,18 @@ private fun DynamicCard(dyn: Dynamic) {
         },
         shape = RoundedCornerShape(12.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+        colors = CardDefaults.cardColors(containerColor = Color(0xFF1E1E1E))
     ) {
         Column(Modifier.padding(12.dp)) {
             Text(text = preview, fontSize = 14.sp, maxLines = 5, overflow = TextOverflow.Ellipsis,
-                color = MaterialTheme.colorScheme.onSurface)
+                color = Color(0xFFEBE0E2))
             Spacer(Modifier.height(8.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(dyn.userInfo?.name ?: "", fontSize = 12.sp,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
+                    color = Color(0xFFEBE0E2).copy(alpha = 0.6f))
                 Spacer(Modifier.weight(1f))
                 Text(dyn.pubTime ?: "", fontSize = 11.sp,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f))
+                    color = Color(0xFFEBE0E2).copy(alpha = 0.4f))
             }
         }
     }

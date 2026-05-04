@@ -20,7 +20,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color as ComposeColor
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -290,13 +290,13 @@ private fun ComposeSearchScreen(
             hasError && getCount(searchType, videoCards, articleCards, userList, liveRooms) == 0 -> {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("加载失败~", color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f), fontSize = 16.sp)
+                        Text("加载失败~", color = Color(0xFFEBE0E2).copy(alpha = 0.5f), fontSize = 16.sp)
                     }
                 }
             }
             isEmpty -> {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text("暂无结果", color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f), fontSize = 14.sp)
+                    Text("暂无结果", color = Color(0xFFEBE0E2).copy(alpha = 0.5f), fontSize = 14.sp)
                 }
             }
             else -> {
@@ -371,7 +371,7 @@ private fun VideoSearchCard(card: VideoCard) {
             },
         shape = RoundedCornerShape(12.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+        colors = CardDefaults.cardColors(containerColor = Color(0xFF1E1E1E))
     ) {
         Column {
             Box(
@@ -379,7 +379,7 @@ private fun VideoSearchCard(card: VideoCard) {
                     .fillMaxWidth()
                     .height(180.dp)
                     .clip(RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                    .background(Color(0xFF1E1E1E))
             ) {
                 AndroidView(
                     factory = { ctx ->
@@ -410,16 +410,16 @@ private fun VideoSearchCard(card: VideoCard) {
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(Icons.Filled.AccountCircle, null, Modifier.size(14.dp),
-                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f))
+                        tint = Color(0xFFEBE0E2).copy(alpha = 0.5f))
                     Spacer(Modifier.width(4.dp))
                     Text(card.upName,
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                        color = Color(0xFFEBE0E2).copy(alpha = 0.6f),
                         maxLines = 1,
                         modifier = Modifier.weight(1f))
                     Text(card.view,
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f))
+                        color = Color(0xFFEBE0E2).copy(alpha = 0.5f))
                 }
             }
         }
@@ -440,7 +440,7 @@ private fun ArticleSearchCard(card: ArticleCard) {
             },
         shape = RoundedCornerShape(12.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+        colors = CardDefaults.cardColors(containerColor = Color(0xFF1E1E1E))
     ) {
         Row {
             Box(
@@ -448,7 +448,7 @@ private fun ArticleSearchCard(card: ArticleCard) {
                     .width(120.dp)
                     .height(72.dp)
                     .clip(RoundedCornerShape(topStart = 12.dp, bottomStart = 12.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                    .background(Color(0xFF1E1E1E))
             ) {
                 AndroidView(
                     factory = { ctx ->
@@ -476,15 +476,15 @@ private fun ArticleSearchCard(card: ArticleCard) {
                 Spacer(Modifier.height(6.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Filled.AccountCircle, null, Modifier.size(14.dp),
-                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f))
+                        tint = Color(0xFFEBE0E2).copy(alpha = 0.5f))
                     Spacer(Modifier.width(4.dp))
                     Text(card.upName,
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                        color = Color(0xFFEBE0E2).copy(alpha = 0.6f),
                         modifier = Modifier.weight(1f))
                     Text(card.view,
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f))
+                        color = Color(0xFFEBE0E2).copy(alpha = 0.5f))
                 }
             }
         }
@@ -505,7 +505,7 @@ private fun UserSearchCard(user: UserInfo) {
             },
         shape = RoundedCornerShape(12.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+        colors = CardDefaults.cardColors(containerColor = Color(0xFF1E1E1E))
     ) {
         Row(
             modifier = Modifier.padding(12.dp),
@@ -516,7 +516,7 @@ private fun UserSearchCard(user: UserInfo) {
                 modifier = Modifier
                     .size(48.dp)
                     .clip(RoundedCornerShape(24.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                    .background(Color(0xFF1E1E1E))
             ) {
                 AndroidView(
                     factory = { ctx ->
@@ -543,13 +543,13 @@ private fun UserSearchCard(user: UserInfo) {
                 Text(
                     text = "粉丝 ${formatCount(user.fans)}",
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+                    color = Color(0xFFEBE0E2).copy(alpha = 0.5f)
                 )
             }
             // Level tag
             Surface(
                 shape = RoundedCornerShape(4.dp),
-                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.3f)
+                color = Color(0xFF00A0D8).copy(alpha = 0.3f)
             ) {
                 Text(
                     text = "Lv${user.level}",
@@ -576,7 +576,7 @@ private fun LiveSearchCard(room: LiveRoom) {
             },
         shape = RoundedCornerShape(12.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+        colors = CardDefaults.cardColors(containerColor = Color(0xFF1E1E1E))
     ) {
         Column {
             Box(
@@ -584,7 +584,7 @@ private fun LiveSearchCard(room: LiveRoom) {
                     .fillMaxWidth()
                     .height(160.dp)
                     .clip(RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                    .background(Color(0xFF1E1E1E))
             ) {
                 AndroidView(
                     factory = { ctx ->
@@ -606,13 +606,13 @@ private fun LiveSearchCard(room: LiveRoom) {
                 Surface(
                     modifier = Modifier.align(Alignment.BottomEnd).padding(4.dp),
                     shape = RoundedCornerShape(4.dp),
-                    color = ComposeColor(0xCC000000)
+                    color = Color(0xCC000000)
                 ) {
                     Text(
                         text = formatCount(room.online) + "人在看",
                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                         fontSize = 11.sp,
-                        color = ComposeColor.White
+                        color = Color.White
                     )
                 }
             }
@@ -628,15 +628,15 @@ private fun LiveSearchCard(room: LiveRoom) {
                 Spacer(Modifier.height(4.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Filled.AccountCircle, null, Modifier.size(14.dp),
-                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f))
+                        tint = Color(0xFFEBE0E2).copy(alpha = 0.5f))
                     Spacer(Modifier.width(4.dp))
                     Text(room.uname,
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
+                        color = Color(0xFFEBE0E2).copy(alpha = 0.6f))
                     Spacer(Modifier.weight(1f))
                     Text("${room.area_name ?: ""}",
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f))
+                        color = Color(0xFFEBE0E2).copy(alpha = 0.4f))
                 }
             }
         }
