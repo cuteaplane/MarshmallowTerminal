@@ -12,8 +12,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -146,18 +144,7 @@ private fun ComposeWriteReplyScreen(
     var text by remember { mutableStateOf(initialText) }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        // Top bar
-        Row(
-            modifier = Modifier.fillMaxWidth().background(Color(0xFF000000))
-                .padding(start = 4.dp, end = 8.dp, top = 3.dp, bottom = 3.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            IconButton(onClick = onBack, modifier = Modifier.size(32.dp)) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, "返回", tint = textColor)
-            }
-            Text("写评论", color = textColor, fontSize = 14.sp, fontWeight = FontWeight.Bold,
-                modifier = Modifier.weight(1f))
-        }
+        UnifiedTopBar(title = "写评论", onBack = onBack, showArrowBack = true)
         Box(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp).clip(RoundedCornerShape(20.dp))
                 .background(cardBg).padding(12.dp)

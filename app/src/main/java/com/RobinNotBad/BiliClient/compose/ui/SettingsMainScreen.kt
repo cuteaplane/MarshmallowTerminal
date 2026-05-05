@@ -1,15 +1,12 @@
 package com.RobinNotBad.BiliClient.compose.ui
 
 import android.content.Intent
-import android.widget.TextClock
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -21,7 +18,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.viewinterop.AndroidView
 import com.RobinNotBad.BiliClient.compose.SettingKeys
 import com.RobinNotBad.BiliClient.activity.settings.login.LoginActivity
 import com.RobinNotBad.BiliClient.activity.settings.login.SpecialLoginActivity
@@ -60,41 +56,7 @@ fun SettingsMainScreen(
     val isLoggedIn = SharedPreferencesUtil.getLong(SettingKeys.MID, 0) != 0L
 
     Column(modifier = Modifier.fillMaxSize()) {
-        // ===== 顶部标题栏（与推荐页风格一致） =====
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(Color(0xFF000000))
-                .padding(start = 4.dp, end = 8.dp, top = 3.dp, bottom = 3.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            IconButton(onClick = onBack, modifier = Modifier.size(32.dp)) {
-                Icon(
-                    Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "返回",
-                    tint = Color(0xFFEBE0E2)
-                )
-            }
-            Text(
-                text = "设置",
-                color = Color(0xFFEBE0E2),
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.weight(1f)
-            )
-            AndroidView(
-                factory = { ctx ->
-                    TextClock(ctx).apply {
-                        format12Hour = "hh:mm"
-                        format24Hour = "HH:mm"
-                        textSize = 12f
-                        setTextColor(0xFFEBE0E2.toInt())
-                        paint.isFakeBoldText = true
-                    }
-                },
-                modifier = Modifier.wrapContentWidth()
-            )
-        }
+        UnifiedTopBar(title = "哔哩终端", onBack = onBack, showArrowBack = false)
 
         Column(
             modifier = Modifier

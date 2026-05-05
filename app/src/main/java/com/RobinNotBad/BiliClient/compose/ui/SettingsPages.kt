@@ -1,9 +1,7 @@
 package com.RobinNotBad.BiliClient.compose.ui
 
 import android.content.Intent
-import android.widget.TextClock
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -11,7 +9,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -25,7 +22,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.viewinterop.AndroidView
 import com.RobinNotBad.BiliClient.BiliTerminal
 import com.RobinNotBad.BiliClient.R
 import com.RobinNotBad.BiliClient.compose.SettingKeys
@@ -45,31 +41,7 @@ fun SettingsPageScreen(
     onRefresh: (() -> Unit)? = null
 ) {
     Column(modifier = Modifier.fillMaxSize()) {
-        // 顶栏
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(Color(0xFF000000))
-                .padding(start = 4.dp, end = 8.dp, top = 3.dp, bottom = 3.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            IconButton(onClick = onBack, modifier = Modifier.size(32.dp)) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, "返回", tint = Color(0xFFEBE0E2))
-            }
-            Text(
-                text = title, color = Color(0xFFEBE0E2), fontSize = 14.sp,
-                fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f)
-            )
-            AndroidView(
-                factory = { ctx ->
-                    TextClock(ctx).apply {
-                        format24Hour = "HH:mm"; textSize = 12f
-                        setTextColor(0xFFEBE0E2.toInt()); paint.isFakeBoldText = true
-                    }
-                },
-                modifier = Modifier.wrapContentWidth()
-            )
-        }
+        UnifiedTopBar(title = title, onBack = onBack, showArrowBack = true)
         Column(
             modifier = Modifier
                 .fillMaxSize()

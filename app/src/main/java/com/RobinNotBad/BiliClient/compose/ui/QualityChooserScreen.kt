@@ -1,13 +1,10 @@
 package com.RobinNotBad.BiliClient.compose.ui
 
-import android.widget.TextClock
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Hd
@@ -22,7 +19,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.viewinterop.AndroidView
 import com.RobinNotBad.BiliClient.util.SharedPreferencesUtil
 
 private data class QualityOption(
@@ -43,34 +39,7 @@ fun QualityChooserScreen(onBack: () -> Unit) {
     val currentQn = remember { mutableIntStateOf(SharedPreferencesUtil.getInt("play_qn", 80)) }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        // 顶栏
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(Color(0xFF000000))
-                .padding(start = 4.dp, end = 8.dp, top = 3.dp, bottom = 3.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            IconButton(onClick = onBack, modifier = Modifier.size(32.dp)) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, "返回", tint = Color(0xFFEBE0E2))
-            }
-            Text(
-                text = "默认清晰度",
-                color = Color(0xFFEBE0E2),
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.weight(1f)
-            )
-            AndroidView(
-                factory = { ctx ->
-                    TextClock(ctx).apply {
-                        format24Hour = "HH:mm"; textSize = 12f
-                        setTextColor(0xFFEBE0E2.toInt()); paint.isFakeBoldText = true
-                    }
-                },
-                modifier = Modifier.wrapContentWidth()
-            )
-        }
+        UnifiedTopBar(title = "默认清晰度", onBack = onBack, showArrowBack = true)
 
         Column(
             modifier = Modifier

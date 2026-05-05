@@ -6,7 +6,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
-import android.widget.TextClock
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -16,7 +15,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
-import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -141,43 +139,7 @@ private fun RecommendPage(
     val listState = rememberLazyListState()
 
     Column(modifier = Modifier.fillMaxSize()) {
-        // ===== 顶部标题栏（与传统页面风格一致） =====
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(Color(0xFF000000))
-                .clickable(onClick = onMenuClick)
-                .padding(start = 4.dp, end = 8.dp, top = 3.dp, bottom = 3.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                Icons.Filled.ArrowDropDown,
-                contentDescription = "菜单",
-                tint = Color(0xFFEBE0E2),
-                modifier = Modifier.size(24.dp)
-            )
-            Spacer(Modifier.width(4.dp))
-            Text(
-                text = "推荐",
-                color = Color(0xFFEBE0E2),
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.weight(1f)
-            )
-            // 右侧时钟
-            AndroidView(
-                factory = { ctx ->
-                    TextClock(ctx).apply {
-                        format12Hour = "hh:mm"
-                        format24Hour = "HH:mm"
-                        textSize = 12f
-                        setTextColor(0xFFEBE0E2.toInt())
-                        paint.isFakeBoldText = true
-                    }
-                },
-                modifier = Modifier.wrapContentWidth()
-            )
-        }
+        UnifiedTopBar(title = "推荐", onBack = onMenuClick, showArrowBack = false)
 
         // ===== 内容区 =====
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {

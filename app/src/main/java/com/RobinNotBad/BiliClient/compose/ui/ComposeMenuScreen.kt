@@ -2,8 +2,6 @@ package com.RobinNotBad.BiliClient.compose.ui
 
 import android.content.Intent
 import android.os.Process
-import android.widget.TextClock
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -21,7 +19,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.viewinterop.AndroidView
 import com.RobinNotBad.BiliClient.BiliTerminal
 import com.RobinNotBad.BiliClient.R
 import com.RobinNotBad.BiliClient.activity.MenuActivity
@@ -69,42 +66,7 @@ fun ComposeMenuScreen(
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        // ===== 顶部标题栏 =====
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(Color(0xFF000000))
-                .clickable(onClick = onBack)
-                .padding(start = 4.dp, end = 8.dp, top = 3.dp, bottom = 3.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                Icons.Filled.ArrowDropDown,
-                contentDescription = "收起",
-                tint = Color(0xFFEBE0E2),
-                modifier = Modifier.size(24.dp)
-            )
-            Spacer(Modifier.width(4.dp))
-            Text(
-                text = "菜单",
-                color = Color(0xFFEBE0E2),
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.weight(1f)
-            )
-            AndroidView(
-                factory = { ctx ->
-                    TextClock(ctx).apply {
-                        format12Hour = "hh:mm"
-                        format24Hour = "HH:mm"
-                        textSize = 12f
-                        setTextColor(0xFFEBE0E2.toInt())
-                        paint.isFakeBoldText = true
-                    }
-                },
-                modifier = Modifier.wrapContentWidth()
-            )
-        }
+        UnifiedTopBar(title = "菜单", onBack = onBack, showArrowBack = false)
 
         // ===== 菜单按钮列表 =====
         Column(
