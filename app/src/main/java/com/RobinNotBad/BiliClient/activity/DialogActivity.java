@@ -7,6 +7,9 @@ import android.widget.TextView;
 
 import com.RobinNotBad.BiliClient.R;
 import com.RobinNotBad.BiliClient.activity.base.BaseActivity;
+import com.RobinNotBad.BiliClient.compose.SettingKeys;
+import com.RobinNotBad.BiliClient.compose.ui.ComposeDialogFragment;
+import com.RobinNotBad.BiliClient.util.SharedPreferencesUtil;
 import com.google.android.material.button.MaterialButton;
 
 import java.util.Timer;
@@ -20,18 +23,24 @@ public class DialogActivity extends BaseActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Intent intent = getIntent();
+        String title = intent.getStringExtra("title");
+        String content = intent.getStringExtra("content");
+        int waitTime = intent.getIntExtra("wait_time", -1);
+
+        if (SharedPreferencesUtil.getBoolean(SettingKeys.NEW_UI_ENABLE, false)) {
+            setContentView(new android.widget.FrameLayout(this));
+            ComposeDialogFragment f = ComposeDialogFragment.newInstance(
+                title != null ? title : "", content != null ? content : "", waitTime);
+            getSupportFragmentManager().beginTransaction()
+                .replace(android.R.id.content, f).commit();
+            return;
+        }
+
         setContentView(R.layout.activity_dialog);
 
         MaterialButton close_btn = findViewById(R.id.close_btn);
-
-        Intent intent = getIntent();
-
-        ((TextView) findViewById(R.id.tip_title)).setText(intent.getStringExtra("title"));
-        ((TextView) findViewById(R.id.content)).setText(intent.getStringExtra("content"));
-
         if (intent.getIntExtra("wait_time", -1) > 0) {
-            close_btn.setEnabled(false);
-            wait_time = intent.getIntExtra("wait_time", 0);
             Timer timer = new Timer();
             timer.scheduleAtFixedRate(new TimerTask() {
                 @SuppressLint("SetTextI18n")

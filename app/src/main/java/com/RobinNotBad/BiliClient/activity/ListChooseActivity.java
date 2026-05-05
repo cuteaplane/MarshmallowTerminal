@@ -7,6 +7,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.FrameLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -15,6 +16,9 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.RobinNotBad.BiliClient.R;
 import com.RobinNotBad.BiliClient.activity.base.BaseActivity;
+import com.RobinNotBad.BiliClient.compose.SettingKeys;
+import com.RobinNotBad.BiliClient.compose.ui.ComposeListChooseFragment;
+import com.RobinNotBad.BiliClient.util.SharedPreferencesUtil;
 import com.RobinNotBad.BiliClient.listener.OnItemClickListener;
 import com.RobinNotBad.BiliClient.listener.OnItemLongClickListener;
 import com.RobinNotBad.BiliClient.ui.widget.recycler.CustomLinearManager;
@@ -30,24 +34,23 @@ public class ListChooseActivity extends BaseActivity {
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        Intent intent = getIntent();
+        String title = intent.getStringExtra("title");
+        if (title == null) title = "请选择";
+        @SuppressWarnings("unchecked")
+        ArrayList<String> items = (ArrayList<String>) intent.getSerializableExtra("items");
+        if (items == null) { finish(); return; }
+
+        if (SharedPreferencesUtil.getBoolean(SettingKeys.NEW_UI_ENABLE, false)) {
+            setContentView(new FrameLayout(this));
+            ComposeListChooseFragment f = ComposeListChooseFragment.newInstance(title, items);
+            getSupportFragmentManager().beginTransaction()
+                .replace(android.R.id.content, f).commit();
+            return;
+        }
+
         setContentView(R.layout.activity_simple_list);
         RecyclerView recyclerView = findViewById(R.id.recyclerView);
-        findViewById(R.id.top).setOnClickListener(view -> {
-            setResult(RESULT_CANCELED);
-            finish();
-        });
-
-        Intent intent = getIntent();
-        if (intent.getStringExtra("title") != null) {
-            ((TextView) findViewById(R.id.pageName)).setText(intent.getStringExtra("title"));
-        } else {
-            ((TextView) findViewById(R.id.pageName)).setText("请选择");
-        }
-        if (intent.getSerializableExtra("items") == null) {
-            finish();
-        } else {
-            this.items = (List<String>) intent.getSerializableExtra("items");
-        }
 
         Adapter adapter = new Adapter(this);
         adapter.setNameList(items);
