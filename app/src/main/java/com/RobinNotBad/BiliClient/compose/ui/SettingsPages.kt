@@ -30,6 +30,15 @@ import com.RobinNotBad.BiliClient.util.SharedPreferencesUtil
 import com.RobinNotBad.BiliClient.util.StringUtil
 import com.RobinNotBad.BiliClient.util.ToolsUtil
 
+// 彩蛋 7 次点击计数器
+private val eggCounters = java.util.concurrent.ConcurrentHashMap<String, Int>()
+
+private fun eggSeven(label: String, action: () -> Unit) {
+    val c = eggCounters.getOrDefault(label, 0) + 1
+    eggCounters[label] = c
+    if (c >= 7) { eggCounters[label] = 0; action() }
+}
+
 /**
  * 通用设置页面 — 数据驱动渲染
  */
@@ -51,25 +60,11 @@ fun SettingsPageScreen(
             sections.forEach { section ->
                 SectionTitle(section.title)
 
-                if (section.title == "彩蛋") {
-                    section.items.filterIsInstance<SettingsItem.Action>().forEachIndexed { idx, actionItem ->
-                        var eggCount by remember { mutableIntStateOf(0) }
-                        val wrappedOnClick = {
-                            eggCount++
-                            if (eggCount >= 7) {
-                                eggCount = 0
-                                actionItem.onClick() // 实际触发原 onClick（含 egg 展示逻辑）
-                            }
-                        }
-                        ActionItem(actionItem.copy(onClick = wrappedOnClick))
-                    }
-                } else {
-                    section.items.forEach { item ->
-                        if (item is SettingsItem.Action && onRefresh != null) {
-                            ActionItem(item.copy(onClick = { item.onClick(); onRefresh() }))
-                        } else {
-                            SettingsItem(item)
-                        }
+                section.items.forEach { item ->
+                    if (item is SettingsItem.Action && onRefresh != null) {
+                        ActionItem(item.copy(onClick = { item.onClick(); onRefresh() }))
+                    } else {
+                        SettingsItem(item)
                     }
                 }
             }
@@ -428,24 +423,17 @@ fun labSettingsSections(): List<SettingsSection> = listOf(
     ))
 )
 
-@Composable
 fun aboutSections(context: android.content.Context): List<SettingsSection> {
     val pkgInfo = try {
         context.packageManager.getPackageInfo(context.packageName, 0)
     } catch (_: Exception) { null }
-    var devClick by remember { mutableIntStateOf(0) }
 
     return listOf(SettingsSection("", listOf(
         SettingsItem.Info("", "哔哩终端 (BiliClient)",
             "一个轻量的第三方哔哩哔哩客户端\n专为 Android 手表/手机优化",
             "v${pkgInfo?.versionName ?: "?"}  build ${pkgInfo?.longVersionCode ?: "?"}"),
-        SettingsItem.Action("", "版本号", desc = "点 7 次启用开发者模式", icon = Icons.Filled.Build) {
-            devClick++
-            if (devClick >= 7) {
-                SharedPreferencesUtil.putBoolean("developer", true)
-                MsgUtil.showMsg("已启用开发者模式！")
-                devClick = 0
-            }
+        SettingsItem.Action("", "版本号", desc = "", icon = Icons.Filled.Build) {
+            eggSeven("egg_dev") { SharedPreferencesUtil.putBoolean("developer", true); MsgUtil.showMsg("已启用开发者模式！") }
         },
         SettingsItem.Action("", "更新日志", "查看版本更新内容", icon = Icons.Filled.Article) {
             MsgUtil.showText("更新日志", ToolsUtil.getUpdateLog(context))
@@ -476,12 +464,12 @@ fun aboutSections(context: android.content.Context): List<SettingsSection> {
         SettingsItem.Action("", "Jank", "贡献代码", icon = Icons.Filled.Person) {
             context.startActivity(Intent(context, com.RobinNotBad.BiliClient.activity.user.info.UserInfoActivity::class.java).putExtra("mid", 661403494L))
         },
-    )), SettingsSection("彩蛋", listOf(
-        SettingsItem.Action("", "作者的话", "点 7 次触发", icon = Icons.Filled.FavoriteBorder) {
-            MsgUtil.showText("作者的话", context.getString(R.string.egg_about_author_words))
+    )), SettingsSection("", listOf(
+        SettingsItem.Action("", "作者的话", "", icon = Icons.Filled.FavoriteBorder) {
+            eggSeven("egg_author_words") { MsgUtil.showText("作者的话", context.getString(R.string.egg_about_author_words)) }
         },
-        SettingsItem.Action("", "给叔叔", "点 7 次触发", icon = Icons.Filled.HeartBroken) {
-            MsgUtil.showText("给叔叔", context.getString(R.string.egg_about_to_uncle))
+        SettingsItem.Action("", "给叔叔", "", icon = Icons.Filled.HeartBroken) {
+            eggSeven("egg_to_uncle") { MsgUtil.showText("给叔叔", context.getString(R.string.egg_about_to_uncle)) }
         },
     )))
 }
