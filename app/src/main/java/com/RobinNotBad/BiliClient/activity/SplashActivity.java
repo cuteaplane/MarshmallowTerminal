@@ -58,7 +58,7 @@ public class SplashActivity extends Activity {
         splashText = SharedPreferencesUtil.getString("ui_splashtext", "欢迎使用\n哔哩终端");
 
         ComposeView composeView = new ComposeView(this);
-        ComposeSplashScreenKt.setupComposeSplash(composeView, splashText, this::onAnimEnd, this);
+        ComposeSplashScreenKt.setupComposeSplash(composeView, splashText, this::onAnimEnd);
         setContentView(composeView);
 
         CenterThreadPool.run(() -> {
