@@ -210,15 +210,18 @@ private fun ComposeReplyDetailScreen(
             }
             Text("评论详情", color = Color(0xFFEBE0E2), fontSize = 14.sp,
                 fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-            TextButton(onClick = onSortToggle) {
-                Text(if (sort == 0) "时间" else "点赞", color = Color(0xFFEBE0E2), fontSize = 13.sp)
-            }
             AndroidView(factory = { ctx ->
                 TextClock(ctx).apply {
                     format24Hour = "HH:mm"; textSize = 12f
                     setTextColor(0xFFEBE0E2.toInt()); paint.isFakeBoldText = true
                 }
             }, modifier = Modifier.wrapContentWidth())
+        }
+        // 排序切换
+        Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp), horizontalArrangement = Arrangement.End) {
+            TextButton(onClick = onSortToggle) {
+                Text(if (sort == 0) "按时间排序" else "按点赞排序", color = Color(0xFF00A0D8), fontSize = 12.sp)
+            }
         }
         if (isLoading && rootReply == null) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
