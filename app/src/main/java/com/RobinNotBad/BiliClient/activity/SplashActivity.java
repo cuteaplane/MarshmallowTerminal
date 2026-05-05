@@ -19,6 +19,7 @@ import com.RobinNotBad.BiliClient.activity.video.local.LocalListActivity;
 import com.RobinNotBad.BiliClient.api.AppInfoApi;
 import com.RobinNotBad.BiliClient.api.CookieRefreshApi;
 import com.RobinNotBad.BiliClient.api.CookiesApi;
+import com.RobinNotBad.BiliClient.compose.ui.ComposeSplashScreenKt;
 import com.RobinNotBad.BiliClient.util.CenterThreadPool;
 import com.RobinNotBad.BiliClient.util.MsgUtil;
 import com.RobinNotBad.BiliClient.util.NetWorkUtil;
@@ -30,8 +31,8 @@ import org.json.JSONObject;
 import java.io.IOException;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Timer;
-import java.util.TimerTask;
+
+import androidx.compose.ui.platform.ComposeView;
 
 //启动页面
 //一切的一切的开始
@@ -39,10 +40,10 @@ import java.util.TimerTask;
 @SuppressLint("CustomSplashScreen")
 public class SplashActivity extends Activity {
 
-    private TextView splashTextView;
-    private int splashFrame;
-    private Timer splashTimer;
     private String splashText = "欢迎使用\n哔哩终端";
+    private volatile boolean animFinished = false;
+    private volatile boolean bgFinished = false;
+    private Intent targetIntent;
 
     @Override
     protected void attachBaseContext(Context newBase) {
@@ -53,103 +54,80 @@ public class SplashActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setTheme(R.style.Theme_BiliClient);
-        setContentView(R.layout.activity_splash);
-        Log.e("debug", "进入应用");
 
-        splashTextView = findViewById(R.id.splashText);
         splashText = SharedPreferencesUtil.getString("ui_splashtext", "欢迎使用\n哔哩终端");
 
-        splashTimer = new Timer();
-        splashTimer.schedule(new TimerTask() {
-            @Override
-            public void run() {
-                runOnUiThread(() -> showSplashText(splashFrame));
-                splashFrame++;
-                if (splashFrame > splashText.length()) this.cancel();
-            }
-        }, 100, 100);
+        ComposeView composeView = new ComposeView(this);
+        ComposeSplashScreenKt.setupComposeSplash(composeView, splashText, this::onAnimEnd);
+        setContentView(composeView);
 
         CenterThreadPool.run(() -> {
-
-            //FileUtil.clearCache(this);  //先清个缓存（为了防止占用过大）
-            //不需要了，我把大部分图片的硬盘缓存都关闭了，只有表情包保留，这样既可以缩减缓存占用又能在一定程度上减少流量消耗
-
-            if (SharedPreferencesUtil.getBoolean(SharedPreferencesUtil.setup, false)) {//判断是否设置完成
+            if (SharedPreferencesUtil.getBoolean(SharedPreferencesUtil.setup, false)) {
                 try {
-                    // 未登录时请求bilibili.com
-                    if (SharedPreferencesUtil.getLong("mid", 0) != 0) {
-                        checkCookieRefresh();
-                    }
-
+                    if (SharedPreferencesUtil.getLong("mid", 0) != 0) checkCookieRefresh();
                     CookiesApi.checkCookies();
 
-                    String firstActivity = null;
-                    String sortConf = SharedPreferencesUtil.getString(SharedPreferencesUtil.MENU_SORT, "");
-                    if (!TextUtils.isEmpty(sortConf)) {
-                        String[] splitName = sortConf.split(";");
-                        for (String name : splitName) {
-                            if (!MenuActivity.btnNames.containsKey(name)) {
-                                for (Map.Entry<String, Pair<String, Class<? extends InstanceActivity>>> entry : MenuActivity.btnNames.entrySet()) {
-                                    firstActivity = entry.getKey();
-                                    break;
-                                }
-                            } else {
-                                firstActivity = name;
-                            }
-                            break;
-                        }
-                    } else {
-                        for (Map.Entry<String, Pair<String, Class<? extends InstanceActivity>>> entry : MenuActivity.btnNames.entrySet()) {
-                            firstActivity = entry.getKey();
-                            break;
-                        }
-                    }
-
+                    String firstActivity = getFirstActivity();
                     Class<? extends InstanceActivity> activityClass = Objects.requireNonNull(MenuActivity.btnNames.get(firstActivity)).second;
 
-                    Intent intent = new Intent();
-                    intent.setClass(SplashActivity.this, (activityClass != null ? activityClass : RecommendActivity.class));
-                    intent.putExtra("from", firstActivity);
+                    targetIntent = new Intent();
+                    targetIntent.setClass(SplashActivity.this, (activityClass != null ? activityClass : RecommendActivity.class));
+                    targetIntent.putExtra("from", firstActivity);
 
-                    interruptSplash();
-
-                    splashTextView.postDelayed(() -> {
-                        startActivity(intent);
-    //                    CenterThreadPool.run(() -> AppInfoApi.check(SplashActivity.this));
-                        finish();
-                    }, 100);
+                    bgFinished = true;
+                    tryNavigate();
 
                 } catch (IOException e) {
                     runOnUiThread(() -> {
                         MsgUtil.err(e);
-                        interruptSplash();
-                        splashTextView.setText("网络错误");
-                        if (SharedPreferencesUtil.getBoolean("setup", false)) {
-                            splashTextView.postDelayed(() -> {
-                                Intent intent = new Intent();
-                                intent.setClass(SplashActivity.this, LocalListActivity.class);
-                                startActivity(intent);
-                                finish();
-                            }, 300);
-                        }
+                        targetIntent = new Intent(SplashActivity.this, LocalListActivity.class);
+                        bgFinished = true;
+                        tryNavigate();
                     });
                 } catch (JSONException e) {
                     runOnUiThread(() -> MsgUtil.err(e));
-                    Intent intent = new Intent();
-                    intent.setClass(SplashActivity.this, LocalListActivity.class);
-                    startActivity(intent);
-                    interruptSplash();
-                    finish();
+                    targetIntent = new Intent(SplashActivity.this, LocalListActivity.class);
+                    bgFinished = true;
+                    tryNavigate();
                 }
             } else {
-                Intent intent = new Intent();
-                intent.setClass(SplashActivity.this, SetupUIActivity.class);   //没登录，去初次设置
-                startActivity(intent);
-                interruptSplash();
-                finish();
+                targetIntent = new Intent(SplashActivity.this, SetupUIActivity.class);
+                bgFinished = true;
+                tryNavigate();
             }
-
         });
+    }
+
+    private void onAnimEnd() {
+        animFinished = true;
+        tryNavigate();
+    }
+
+    private void tryNavigate() {
+        if (animFinished && bgFinished && targetIntent != null) {
+            startActivity(targetIntent);
+            finish();
+        }
+    }
+
+    private String getFirstActivity() {
+        String sortConf = SharedPreferencesUtil.getString(SharedPreferencesUtil.MENU_SORT, "");
+        if (!TextUtils.isEmpty(sortConf)) {
+            String[] splitName = sortConf.split(";");
+            for (String name : splitName) {
+                if (!MenuActivity.btnNames.containsKey(name)) {
+                    for (Map.Entry<String, Pair<String, Class<? extends InstanceActivity>>> entry : MenuActivity.btnNames.entrySet()) {
+                        return entry.getKey();
+                    }
+                } else {
+                    return name;
+                }
+            }
+        }
+        for (Map.Entry<String, Pair<String, Class<? extends InstanceActivity>>> entry : MenuActivity.btnNames.entrySet()) {
+            return entry.getKey();
+        }
+        return null;
     }
 
     private void checkCookieRefresh() throws IOException {
@@ -182,17 +160,5 @@ public class SplashActivity extends Activity {
         SharedPreferencesUtil.putString(SharedPreferencesUtil.cookies, "");
         SharedPreferencesUtil.putString(SharedPreferencesUtil.refresh_token, "");
         NetWorkUtil.refreshHeaders();
-    }
-
-    @SuppressLint("SetTextI18n")
-    private void showSplashText(int i) {
-        if (i > splashText.length()) splashTextView.setText(splashText);
-        else splashTextView.setText(splashText.substring(0, i) + "_");
-    }
-
-    private void interruptSplash() {
-        if (splashTimer != null) splashTimer.cancel();
-        splashTimer = null;
-        runOnUiThread(() -> splashTextView.setText(splashText));
     }
 }
