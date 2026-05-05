@@ -67,6 +67,7 @@ public class ReplyInfoActivity extends BaseActivity {
         isManager = intent.getBooleanExtra("is_manager", false);
 
         if (SharedPreferencesUtil.getBoolean(SettingKeys.NEW_UI_ENABLE, false)) {
+            setContentView(new android.widget.FrameLayout(this));
             ComposeReplyDetailFragment f = ComposeReplyDetailFragment.newInstance(
                 oid, rpid, intent.getIntExtra("type", 1), up_mid, isManager);
             getSupportFragmentManager().beginTransaction()

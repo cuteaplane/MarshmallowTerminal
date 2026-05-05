@@ -41,6 +41,7 @@ public class ImageViewerActivity extends BaseActivity {
         ArrayList<String> imageList = intent.getStringArrayListExtra("imageList");
 
         if (SharedPreferencesUtil.getBoolean(SettingKeys.NEW_UI_ENABLE, false)) {
+            setContentView(new android.widget.FrameLayout(this));
             getSupportFragmentManager().beginTransaction()
                 .replace(android.R.id.content, ComposeImageViewerFragment.newInstance(imageList))
                 .commit();

@@ -73,6 +73,7 @@ public class WriteReplyActivity extends BaseActivity {
         int pos = intent.getIntExtra("pos", -1);
 
         if (SharedPreferencesUtil.getBoolean(SettingKeys.NEW_UI_ENABLE, false)) {
+            setContentView(new android.widget.FrameLayout(this));
             getSupportFragmentManager().beginTransaction()
                 .replace(android.R.id.content, ComposeWriteReplyFragment.newInstance(
                     oid, rpid, parent, replyType, parentSender != null ? parentSender : "", pos))
