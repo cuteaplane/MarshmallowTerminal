@@ -52,21 +52,16 @@ fun SettingsPageScreen(
                 SectionTitle(section.title)
 
                 if (section.title == "彩蛋") {
-                    // 彩蛋 section 特殊处理：本地 eggClick 计数
-                    var eggClickCount by remember { mutableIntStateOf(0) }
-                    section.items.filterIsInstance<SettingsItem.Action>().forEach { actionItem ->
+                    section.items.filterIsInstance<SettingsItem.Action>().forEachIndexed { idx, actionItem ->
+                        var eggCount by remember { mutableIntStateOf(0) }
                         val wrappedOnClick = {
-                            eggClickCount++
-                            if (eggClickCount >= 7) {
-                                MsgUtil.showMsg("✨ 彩蛋触发")
-                                eggClickCount = 0
+                            eggCount++
+                            if (eggCount >= 7) {
+                                eggCount = 0
+                                actionItem.onClick() // 实际触发原 onClick（含 egg 展示逻辑）
                             }
                         }
-                        if (onRefresh != null) {
-                            ActionItem(actionItem.copy(onClick = { actionItem.onClick(); wrappedOnClick(); onRefresh() }))
-                        } else {
-                            ActionItem(actionItem.copy(onClick = { actionItem.onClick(); wrappedOnClick() }))
-                        }
+                        ActionItem(actionItem.copy(onClick = wrappedOnClick))
                     }
                 } else {
                     section.items.forEach { item ->
@@ -433,14 +428,25 @@ fun labSettingsSections(): List<SettingsSection> = listOf(
     ))
 )
 
+@Composable
 fun aboutSections(context: android.content.Context): List<SettingsSection> {
     val pkgInfo = try {
         context.packageManager.getPackageInfo(context.packageName, 0)
     } catch (_: Exception) { null }
+    var devClick by remember { mutableIntStateOf(0) }
+
     return listOf(SettingsSection("", listOf(
         SettingsItem.Info("", "哔哩终端 (BiliClient)",
             "一个轻量的第三方哔哩哔哩客户端\n专为 Android 手表/手机优化",
             "v${pkgInfo?.versionName ?: "?"}  build ${pkgInfo?.longVersionCode ?: "?"}"),
+        SettingsItem.Action("", "版本号", desc = "点 7 次启用开发者模式", icon = Icons.Filled.Build) {
+            devClick++
+            if (devClick >= 7) {
+                SharedPreferencesUtil.putBoolean("developer", true)
+                MsgUtil.showMsg("已启用开发者模式！")
+                devClick = 0
+            }
+        },
         SettingsItem.Action("", "更新日志", "查看版本更新内容", icon = Icons.Filled.Article) {
             MsgUtil.showText("更新日志", ToolsUtil.getUpdateLog(context))
         },
@@ -449,19 +455,33 @@ fun aboutSections(context: android.content.Context): List<SettingsSection> {
             MsgUtil.showText("开源许可", licenses.joinToString("\n"))
         },
     )), SettingsSection("开发团队", listOf(
-        SettingsItem.Info("", "Robin", "主程"),
-        SettingsItem.Info("", "DuDu", "协助开发"),
-        SettingsItem.Info("", "DaDa", "协助开发"),
-        SettingsItem.Info("", "Moye", "UI设计"),
-        SettingsItem.Info("", "Silent", "测试"),
-        SettingsItem.Info("", "HuanLi", "贡献代码"),
-        SettingsItem.Info("", "Jank", "贡献代码"),
+        SettingsItem.Action("", "Robin", "主程", icon = Icons.Filled.Person) {
+            context.startActivity(Intent(context, com.RobinNotBad.BiliClient.activity.user.info.UserInfoActivity::class.java).putExtra("mid", 646521226L))
+        },
+        SettingsItem.Action("", "DuDu", "协助开发", icon = Icons.Filled.Person) {
+            context.startActivity(Intent(context, com.RobinNotBad.BiliClient.activity.user.info.UserInfoActivity::class.java).putExtra("mid", 517053179L))
+        },
+        SettingsItem.Action("", "DaDa", "协助开发", icon = Icons.Filled.Person) {
+            context.startActivity(Intent(context, com.RobinNotBad.BiliClient.activity.user.info.UserInfoActivity::class.java).putExtra("mid", 432128342L))
+        },
+        SettingsItem.Action("", "Moye", "UI设计", icon = Icons.Filled.Person) {
+            context.startActivity(Intent(context, com.RobinNotBad.BiliClient.activity.user.info.UserInfoActivity::class.java).putExtra("mid", 394675616L))
+        },
+        SettingsItem.Action("", "Silent", "测试", icon = Icons.Filled.Person) {
+            context.startActivity(Intent(context, com.RobinNotBad.BiliClient.activity.user.info.UserInfoActivity::class.java).putExtra("mid", 40140732L))
+        },
+        SettingsItem.Action("", "HuanLi", "贡献代码", icon = Icons.Filled.Person) {
+            context.startActivity(Intent(context, com.RobinNotBad.BiliClient.activity.user.info.UserInfoActivity::class.java).putExtra("mid", 673815151L))
+        },
+        SettingsItem.Action("", "Jank", "贡献代码", icon = Icons.Filled.Person) {
+            context.startActivity(Intent(context, com.RobinNotBad.BiliClient.activity.user.info.UserInfoActivity::class.java).putExtra("mid", 661403494L))
+        },
     )), SettingsSection("彩蛋", listOf(
         SettingsItem.Action("", "作者的话", "点 7 次触发", icon = Icons.Filled.FavoriteBorder) {
-            var count = 0
-            // 由 eggClick 处理，这里交给 SettingsMainScreen 的 eggClick 机制
+            MsgUtil.showText("作者的话", context.getString(R.string.egg_about_author_words))
         },
         SettingsItem.Action("", "给叔叔", "点 7 次触发", icon = Icons.Filled.HeartBroken) {
+            MsgUtil.showText("给叔叔", context.getString(R.string.egg_about_to_uncle))
         },
     )))
 }
