@@ -39,6 +39,7 @@ public class ImageViewerActivity extends BaseActivity {
         super.onCreate(savedInstanceState);
         Intent intent = getIntent();
         ArrayList<String> imageList = intent.getStringArrayListExtra("imageList");
+        setTheme(R.style.Theme_BiliClient);
 
         if (SharedPreferencesUtil.getBoolean(SettingKeys.NEW_UI_ENABLE, false)) {
             setContentView(new android.widget.FrameLayout(this));
@@ -48,7 +49,6 @@ public class ImageViewerActivity extends BaseActivity {
             return;
         }
 
-        setTheme(R.style.Theme_BiliClient);
         setContentView(R.layout.activity_image_viewer);
 
         PhotoViewpager viewPager = findViewById(R.id.viewPager);
