@@ -199,24 +199,7 @@ private fun ComposeReplyDetailScreen(
 ) {
     val context = LocalContext.current
     Column(modifier = Modifier.fillMaxSize()) {
-        // 统一顶栏：纯黑 #000000 + 白字 + TextClock
-        Row(
-            modifier = Modifier.fillMaxWidth().background(Color(0xFF000000))
-                .padding(start = 4.dp, end = 8.dp, top = 3.dp, bottom = 3.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            IconButton(onClick = onBack, modifier = Modifier.size(32.dp)) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, "返回", tint = Color(0xFFEBE0E2))
-            }
-            Text("评论详情", color = Color(0xFFEBE0E2), fontSize = 14.sp,
-                fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-            AndroidView(factory = { ctx ->
-                TextClock(ctx).apply {
-                    format24Hour = "HH:mm"; textSize = 12f
-                    setTextColor(0xFFEBE0E2.toInt()); paint.isFakeBoldText = true
-                }
-            }, modifier = Modifier.wrapContentWidth())
-        }
+        UnifiedTopBar(title = "评论详情", onBack = onBack)
         // 排序切换
         Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp), horizontalArrangement = Arrangement.End) {
             TextButton(onClick = onSortToggle) {
