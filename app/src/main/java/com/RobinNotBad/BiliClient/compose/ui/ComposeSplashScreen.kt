@@ -14,17 +14,22 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.material3.Text
 import androidx.compose.ui.text.style.TextAlign
 import kotlinx.coroutines.delay
+import android.app.Activity
 import android.view.ViewGroup
+import android.view.ViewGroup.LayoutParams.MATCH_PARENT
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.setViewTreeLifecycleOwner
+import androidx.savedstate.SavedStateRegistryOwner
+import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 
 /**
  * Java 可调用的 Compose 开屏桥接
  */
-fun setupComposeSplash(composeView: ComposeView, text: String, onEnd: Runnable) {
+fun setupComposeSplash(composeView: ComposeView, text: String, onEnd: Runnable, activity: Activity) {
     composeView.apply {
-        layoutParams = ViewGroup.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.MATCH_PARENT
-        )
+        layoutParams = ViewGroup.LayoutParams(MATCH_PARENT, MATCH_PARENT)
+        (activity as? LifecycleOwner)?.let { setViewTreeLifecycleOwner(it) }
+        (activity as? SavedStateRegistryOwner)?.let { setViewTreeSavedStateRegistryOwner(it) }
         setContent {
             ComposeSplashScreen(splashText = text, onAnimationEnd = { onEnd.run() })
         }
