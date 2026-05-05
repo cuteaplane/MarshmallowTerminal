@@ -56,7 +56,7 @@ fun SettingsMainScreen(
     val isLoggedIn = SharedPreferencesUtil.getLong(SettingKeys.MID, 0) != 0L
 
     Column(modifier = Modifier.fillMaxSize()) {
-        UnifiedTopBar(title = "哔哩终端", onBack = onBack, showArrowBack = false)
+        UnifiedTopBar(title = "设置", onBack = onBack, showArrowBack = true)
 
         Column(
             modifier = Modifier
@@ -127,10 +127,11 @@ fun SettingsMainScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(vertical = 3.dp),
+                shape = RoundedCornerShape(20.dp),
                 colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surface
+                    containerColor = Color(0xFF1E1E1E)
                 ),
-                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
                 Row(
                     modifier = Modifier
@@ -141,20 +142,21 @@ fun SettingsMainScreen(
                     Icon(
                         imageVector = Icons.Default.SmartDisplay,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = Color(0xFF00A0D8),
                         modifier = Modifier.size(28.dp)
                     )
                     Spacer(Modifier.width(14.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = "新 UI",
-                            style = MaterialTheme.typography.bodyLarge,
-                            fontWeight = FontWeight.Medium
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = Color(0xFFEBE0E2)
                         )
                         Text(
                             text = "使用 Compose 新界面替换部分原生页面",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
+                            fontSize = 11.sp,
+                            color = Color(0xFFEBE0E2).copy(alpha = 0.4f),
                             maxLines = 1
                         )
                     }
@@ -288,9 +290,9 @@ fun SettingsMainScreen(
 private fun SectionTitle(title: String) {
     Text(
         text = title,
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.primary,
+        fontSize = 13.sp,
         fontWeight = FontWeight.Bold,
+        color = Color(0xFF00A0D8),
         modifier = Modifier.padding(start = 4.dp, top = 16.dp, bottom = 4.dp)
     )
 }
@@ -310,9 +312,9 @@ private fun SettingNavCard(
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
+            containerColor = Color(0xFF1E1E1E)
         ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Row(
             modifier = Modifier
@@ -323,21 +325,22 @@ private fun SettingNavCard(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = Color(0xFF00A0D8),
                 modifier = Modifier.size(28.dp)
             )
             Spacer(Modifier.width(14.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.Medium
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = Color(0xFFEBE0E2)
                 )
                 if (description.isNotEmpty()) {
                     Text(
                         text = description,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
+                        fontSize = 11.sp,
+                        color = Color(0xFFEBE0E2).copy(alpha = 0.4f),
                         maxLines = 1
                     )
                 }
@@ -346,7 +349,7 @@ private fun SettingNavCard(
             Icon(
                 imageVector = Icons.Default.ChevronRight,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f),
+                tint = Color(0xFFEBE0E2).copy(alpha = 0.3f),
                 modifier = Modifier.size(20.dp)
             )
         }

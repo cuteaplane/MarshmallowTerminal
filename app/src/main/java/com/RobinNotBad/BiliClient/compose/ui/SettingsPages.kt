@@ -102,7 +102,7 @@ sealed class SettingsItem {
 private fun SectionTitle(title: String) {
     Text(
         text = title, fontSize = 13.sp, fontWeight = FontWeight.Bold,
-        color = MaterialTheme.colorScheme.primary,
+        color = Color(0xFF00A0D8),
         modifier = Modifier.padding(start = 4.dp, top = 14.dp, bottom = 4.dp)
     )
 }
