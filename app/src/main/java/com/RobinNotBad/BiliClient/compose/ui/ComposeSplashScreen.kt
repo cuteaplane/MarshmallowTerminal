@@ -1,7 +1,7 @@
 package com.RobinNotBad.BiliClient.compose.ui
 
-import android.view.ViewGroup
-import android.view.ViewGroup.LayoutParams.MATCH_PARENT
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Text
@@ -9,33 +9,15 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleOwner
-import androidx.lifecycle.LifecycleRegistry
-import androidx.lifecycle.setViewTreeLifecycleOwner
 import kotlinx.coroutines.delay
 
-class ComposeLifecycleOwner : LifecycleOwner {
-    private val registry = LifecycleRegistry(this)
-    override val lifecycle: Lifecycle get() = registry
-    fun onCreate() { registry.currentState = Lifecycle.State.CREATED }
-    fun onStart() { registry.currentState = Lifecycle.State.STARTED }
-    fun onResume() { registry.currentState = Lifecycle.State.RESUMED }
-}
-
-fun setupComposeSplash(composeView: ComposeView, text: String, onEnd: Runnable) {
-    val owner = ComposeLifecycleOwner().apply { onCreate(); onStart(); onResume() }
-    composeView.apply {
-        layoutParams = ViewGroup.LayoutParams(MATCH_PARENT, MATCH_PARENT)
-        setViewTreeLifecycleOwner(owner)
-        setContent {
-            ComposeSplashScreen(splashText = text, onAnimationEnd = { onEnd.run() })
-        }
+fun setupSplashContent(activity: ComponentActivity, text: String, onEnd: Runnable) {
+    activity.setContent {
+        ComposeSplashScreen(splashText = text, onAnimationEnd = { onEnd.run() })
     }
 }
 

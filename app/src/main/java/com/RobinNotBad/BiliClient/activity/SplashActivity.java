@@ -1,22 +1,22 @@
 package com.RobinNotBad.BiliClient.activity;
 
 import android.annotation.SuppressLint;
-import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.Log;
 import android.util.Pair;
-import android.widget.TextView;
+
+import androidx.activity.ComponentActivity;
 
 import com.RobinNotBad.BiliClient.BiliTerminal;
 import com.RobinNotBad.BiliClient.R;
+import com.RobinNotBad.BiliClient.activity.MenuActivity;
 import com.RobinNotBad.BiliClient.activity.base.InstanceActivity;
 import com.RobinNotBad.BiliClient.activity.settings.setup.SetupUIActivity;
 import com.RobinNotBad.BiliClient.activity.video.RecommendActivity;
 import com.RobinNotBad.BiliClient.activity.video.local.LocalListActivity;
-import com.RobinNotBad.BiliClient.api.AppInfoApi;
 import com.RobinNotBad.BiliClient.api.CookieRefreshApi;
 import com.RobinNotBad.BiliClient.api.CookiesApi;
 import com.RobinNotBad.BiliClient.compose.ui.ComposeSplashScreenKt;
@@ -32,13 +32,8 @@ import java.io.IOException;
 import java.util.Map;
 import java.util.Objects;
 
-import androidx.compose.ui.platform.ComposeView;
-
-//启动页面
-//一切的一切的开始
-
 @SuppressLint("CustomSplashScreen")
-public class SplashActivity extends Activity {
+public class SplashActivity extends ComponentActivity {
 
     private String splashText = "欢迎使用\n哔哩终端";
     private volatile boolean animFinished = false;
@@ -56,10 +51,7 @@ public class SplashActivity extends Activity {
         setTheme(R.style.Theme_BiliClient);
 
         splashText = SharedPreferencesUtil.getString("ui_splashtext", "欢迎使用\n哔哩终端");
-
-        ComposeView composeView = new ComposeView(this);
-        ComposeSplashScreenKt.setupComposeSplash(composeView, splashText, this::onAnimEnd);
-        setContentView(composeView);
+        ComposeSplashScreenKt.setupSplashContent(this, splashText, this::onAnimEnd);
 
         CenterThreadPool.run(() -> {
             if (SharedPreferencesUtil.getBoolean(SharedPreferencesUtil.setup, false)) {
